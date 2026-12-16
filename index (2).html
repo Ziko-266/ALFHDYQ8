@@ -1,0 +1,3335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فهدي ▪ ALFHDYQ8 | Official Tactical Hub</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js for 3D Dark-Gold FHDY Logo Scene -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Cairo (Arabic) & Orbitron (English/HUD Telemetry) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: '#d4af37',
+            'gold-bright': '#f7de8b',
+            'gold-deep': '#8f6914',
+            obsidian: '#050506',
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            orbitron: ['Orbitron', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --mx: 50vw;
+      --my: 50vh;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: #050506;
+      color: #f3f2ee;
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-orbitron {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #cursor-spotlight {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(
+        520px circle at var(--mx) var(--my),
+        rgba(247, 222, 139, 0.09),
+        transparent 65%
+      );
+    }
+
+    /* Cinematic Vignette & Volumetric Golden-Amber Stage Atmosphere Behind 3D Logo */
+    .hud-atmosphere {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 68% 55% at 50% 42%, rgba(212, 175, 55, 0.22) 0%, rgba(143, 105, 20, 0.1) 36%, rgba(8, 7, 6, 0.72) 72%, #050506 100%),
+        radial-gradient(circle at 18% 18%, rgba(247, 222, 139, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(180, 125, 24, 0.16) 0%, transparent 48%),
+        linear-gradient(125deg, transparent 15%, rgba(247, 222, 139, 0.055) 28%, transparent 40%, rgba(212, 175, 55, 0.045) 62%, transparent 76%),
+        linear-gradient(180deg, rgba(18, 14, 7, 0.25) 0%, transparent 45%, rgba(212, 175, 55, 0.08) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(212, 175, 55, 0.02) 0px,
+          rgba(212, 175, 55, 0.02) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+    }
+
+    /* Subtle Diagonal Esports Stage Light Beams */
+    .stage-beams {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .stage-beams::before,
+    .stage-beams::after {
+      content: '';
+      position: absolute;
+      top: -25%;
+      width: 42vw;
+      height: 150vh;
+      background: linear-gradient(180deg, rgba(247, 222, 139, 0.11) 0%, rgba(212, 175, 55, 0.04) 45%, transparent 85%);
+      filter: blur(36px);
+      transform-origin: top center;
+    }
+    .stage-beams::before {
+      left: 8%;
+      transform: rotate(-22deg);
+      animation: beamSway 11s ease-in-out infinite alternate;
+    }
+    .stage-beams::after {
+      right: 8%;
+      transform: rotate(22deg);
+      animation: beamSwayAlt 13s ease-in-out infinite alternate;
+    }
+    @keyframes beamSway {
+      0% { transform: rotate(-24deg) translateX(-2%); opacity: 0.65; }
+      100% { transform: rotate(-16deg) translateX(3%); opacity: 1; }
+    }
+    @keyframes beamSwayAlt {
+      0% { transform: rotate(24deg) translateX(2%); opacity: 0.6; }
+      100% { transform: rotate(16deg) translateX(-3%); opacity: 0.95; }
+    }
+
+    /* Safe Reveal Animation (Never stuck hidden) */
+    .hud-reveal {
+      animation: sectionFadeIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes sectionFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes hudScanline {
+      0% { transform: translateY(-100%); opacity: 0; }
+      20% { opacity: 0.55; }
+      80% { opacity: 0.55; }
+      100% { transform: translateY(500%); opacity: 0; }
+    }
+    .hud-scan-beam::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(247, 222, 139, 0.65), transparent);
+      box-shadow: 0 0 14px rgba(247, 222, 139, 0.8);
+      animation: hudScanline 5.5s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    @keyframes slowSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes reverseSpin {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .spin-slow { animation: slowSpin 16s linear infinite; }
+    .spin-reverse { animation: reverseSpin 22s linear infinite; }
+
+    @keyframes marqueeRTL {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0%); }
+    }
+    .hud-marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeRTL 28s linear infinite;
+    }
+    .hud-marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-subtle {
+      animation: floatBadge 3.2s ease-in-out infinite;
+    }
+
+    /* Extra High-Energy HUD & Hero Animations */
+    @keyframes heroTitlePop {
+      0% { opacity: 0; transform: translateY(28px) scale(0.92); filter: blur(8px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes diamondSpinPulse {
+      0%, 100% { transform: rotate(45deg) scale(1); box-shadow: 0 0 14px rgba(247, 222, 139, 0.9); }
+      50% { transform: rotate(225deg) scale(1.25); box-shadow: 0 0 26px rgba(255, 244, 189, 1); }
+    }
+    @keyframes lineExpand {
+      0% { transform: scaleX(0); opacity: 0; }
+      100% { transform: scaleX(1); opacity: 1; }
+    }
+    @keyframes btnGlossSweep {
+      0%, 72% { transform: translateX(140%) skewX(-22deg); }
+      100% { transform: translateX(-160%) skewX(-22deg); }
+    }
+
+    .hero-anim-right {
+      animation: heroTitlePop 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .hero-anim-center {
+      animation: heroTitlePop 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+    }
+    .hero-anim-left {
+      animation: heroTitlePop 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+    }
+    .hero-line-expand {
+      transform-origin: center;
+      animation: lineExpand 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+    }
+    .diamond-pulse {
+      animation: diamondSpinPulse 4.5s ease-in-out infinite;
+    }
+
+    .content-wrapper {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Top Gold Scroll Progress Bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 100;
+      background: linear-gradient(90deg, #8f6914, #d4af37, #fff4bd);
+      box-shadow: 0 0 12px rgba(247, 222, 139, 0.9);
+      transition: width 0.08s linear;
+    }
+
+    /* Luxury Tactical HUD Card */
+    .hud-card {
+      background: linear-gradient(155deg, rgba(16, 15, 13, 0.84) 0%, rgba(7, 7, 9, 0.94) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(247, 222, 139, 0.14);
+    }
+
+    .hud-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 35%, rgba(247, 222, 139, 0.08) 50%, transparent 65%);
+      transform: translateX(120%);
+      transition: transform 0.75s ease;
+      pointer-events: none;
+    }
+
+    .hud-card:hover::after {
+      transform: translateX(-120%);
+    }
+
+    .hud-card:hover {
+      border-color: rgba(247, 222, 139, 0.62);
+      box-shadow: 0 20px 52px rgba(212, 175, 55, 0.16), inset 0 1px 0 rgba(247, 222, 139, 0.3);
+      transform: translateY(-2px);
+    }
+
+    /* Tactical Corner Accents */
+    .hud-corners {
+      position: relative;
+    }
+    .hud-corners .c-tl, .hud-corners .c-tr, .hud-corners .c-bl, .hud-corners .c-br {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: rgba(247, 222, 139, 0.65);
+      pointer-events: none;
+      z-index: 5;
+      transition: all 0.25s ease;
+    }
+    .hud-corners .c-tr { top: 0; right: 0; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 12px; }
+    .hud-corners .c-tl { top: 0; left: 0; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 12px; }
+    .hud-corners .c-br { bottom: 0; right: 0; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 12px; }
+    .hud-corners .c-bl { bottom: 0; left: 0; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 12px; }
+
+    .hud-corners:hover .c-tl,
+    .hud-corners:hover .c-tr,
+    .hud-corners:hover .c-bl,
+    .hud-corners:hover .c-br {
+      width: 22px;
+      height: 22px;
+      border-color: #f7de8b;
+    }
+
+    /* Metallic Gold Typography */
+    .gold-gradient-text {
+      background: linear-gradient(180deg, #fff8d6 0%, #f0cf6e 38%, #c49628 72%, #8c6510 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 22px rgba(212, 175, 55, 0.32));
+    }
+
+    .hero-white-text {
+      color: #ffffff;
+      text-shadow: 0 8px 30px rgba(0, 0, 0, 0.85), 0 0 24px rgba(255, 255, 255, 0.16);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #f8e296 0%, #d4af37 50%, #946c15 100%);
+      color: #070604;
+      font-weight: 800;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 26px rgba(212, 175, 55, 0.35);
+    }
+
+    .gold-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      transform: translateX(140%) skewX(-22deg);
+      animation: btnGlossSweep 4.2s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    .gold-btn:hover {
+      filter: brightness(1.09);
+      box-shadow: 0 10px 34px rgba(247, 222, 139, 0.58);
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    /* Outlined Orbitron Section Numbers */
+    .section-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3.1rem;
+      font-weight: 900;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(212, 175, 55, 0.65);
+      user-select: none;
+    }
+
+    /* Animated Shimmer on Progress Bar */
+    @keyframes shimmerSlide {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .progress-shimmer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+      animation: shimmerSlide 2s infinite linear;
+    }
+
+    /* 7 Subscriber Badges ("FHD" Metallic Italic — 2Y Excluded) */
+    .fhd-badge {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: -0.04em;
+      font-size: 1.15rem;
+      display: inline-block;
+      transition: transform 0.25s ease;
+    }
+    .badge-item:hover .fhd-badge { transform: scale(1.18); }
+    .badge-1m {
+      background: linear-gradient(180deg, #e6b16a 0%, #804d14 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 6px rgba(212, 155, 65, 0.4));
+    }
+    .badge-2m {
+      background: linear-gradient(180deg, #ffffff 0%, #7d8590 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 6px rgba(220, 228, 240, 0.45));
+    }
+    .badge-3m {
+      background: linear-gradient(180deg, #fff56e 0%, #b89600 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 8px rgba(255, 224, 40, 0.55));
+    }
+    .badge-6m {
+      background: linear-gradient(180deg, #52ffc0 0%, #098a58 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 9px rgba(45, 238, 165, 0.55));
+    }
+    .badge-9m {
+      background: linear-gradient(180deg, #ff5959 0%, #8c0c0c 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 11px rgba(255, 55, 55, 0.8));
+    }
+    .badge-1y {
+      background: linear-gradient(180deg, #59a4ff 0%, #0d3a9e 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 11px rgba(58, 140, 255, 0.78));
+    }
+    .badge-15y {
+      background: linear-gradient(180deg, #ff9d3b 0%, #ad2f05 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 12px rgba(255, 118, 28, 0.82));
+    }
+
+    /* Dark Marble Texture for Discord HQ */
+    .marble-bg {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.18), transparent 55%),
+        radial-gradient(circle at 80% 75%, rgba(143, 105, 20, 0.22), transparent 50%),
+        linear-gradient(135deg, #11100e 0%, #060607 55%, #12100b 100%);
+    }
+
+    /* Right-Side HUD Rail Active State */
+    .rail-link.active {
+      color: #f7de8b;
+      border-color: rgba(247, 222, 139, 0.75);
+      background: rgba(212, 175, 55, 0.16);
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.35);
+    }
+
+    /* Kinetic Motion Graphics: Section Energy Laser & Click Sparks */
+    .section-divider-kinetic {
+      position: relative;
+      overflow: hidden;
+    }
+    .section-divider-kinetic::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: -30%;
+      width: 30%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #fff4bd, #d4af37, transparent);
+      box-shadow: 0 0 12px rgba(247, 222, 139, 0.95);
+      animation: laserSweepRTL 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes laserSweepRTL {
+      0% { right: -30%; opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { right: 110%; opacity: 0; }
+    }
+
+    @keyframes sparkBurst {
+      0% {
+        transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.1) rotate(180deg);
+        opacity: 0;
+      }
+    }
+    .click-spark-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      width: 7px;
+      height: 7px;
+      background: radial-gradient(circle, #fff8d6 0%, #d4af37 70%, transparent 100%);
+      border-radius: 2px;
+      box-shadow: 0 0 10px rgba(247, 222, 139, 0.9);
+      animation: sparkBurst 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes ringRipple {
+      0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+    }
+    .click-ring-pulse {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      width: 34px;
+      height: 34px;
+      border: 1.5px solid rgba(247, 222, 139, 0.8);
+      border-radius: 999px;
+      animation: ringRipple 0.6s ease-out forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; }
+    ::-webkit-scrollbar-track { background: #040405; }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f7de8b; }
+  </style>
+</head>
+<body class="selection:bg-gold selection:text-obsidian">
+
+  <!-- Top Gold Scroll Progress Bar -->
+  <div id="scroll-progress"></div>
+
+  <!-- 3D Dark-Gold FHDY Logo Canvas & Stage Lighting -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="stage-beams"></div>
+  <div id="cursor-spotlight"></div>
+  <div class="hud-atmosphere"></div>
+
+  <!-- Floating Vertical Right-Side HUD Quick-Navigation Rail (Desktop) -->
+  <aside aria-label="HUD Quick Navigation" class="hidden 2xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-40 flex-col items-center gap-2 py-3.5 px-2 rounded-2xl bg-black/75 border border-gold/30 backdrop-blur-xl shadow-2xl">
+    <a href="#hero" data-section="hero" class="rail-link active w-10 h-10 rounded-xl border border-transparent flex items-center justify-center font-orbitron text-[11px] font-bold text-zinc-400 hover:text-gold-bright transition" title="الرئيسية">00</a>
+    <a href="#stream" data-section="stream" class="rail-link w-10 h-10 rounded-xl border border-transparent flex items-center justify-center font-orbitron text-[11px] font-bold text-zinc-400 hover:text-gold-bright transition" title="البث المباشر">LIVE</a>
+    <a href="#socials" data-section="socials" class="rail-link w-10 h-10 rounded-xl border border-transparent flex items-center justify-center font-orbitron text-[11px] font-bold text-zinc-400 hover:text-gold-bright transition" title="ساحة التواصل">01</a>
+    <a href="#community" data-section="community" class="rail-link w-10 h-10 rounded-xl border border-transparent flex items-center justify-center font-orbitron text-[11px] font-bold text-zinc-400 hover:text-gold-bright transition" title="مقر المجتمع">02</a>
+    <a href="#support" data-section="support" class="rail-link w-10 h-10 rounded-xl border border-transparent flex items-center justify-center font-orbitron text-[11px] font-bold text-zinc-400 hover:text-gold-bright transition" title="الدعم">03</a>
+    <a href="#archive" data-section="archive" class="rail-link w-10 h-10 rounded-xl border border-transparent flex items-center justify-center font-orbitron text-[11px] font-bold text-zinc-400 hover:text-gold-bright transition" title="الأرشيف">04</a>
+    <a href="#rebus-game" data-section="rebus-game" class="rail-link w-10 h-10 rounded-xl border border-transparent flex items-center justify-center font-orbitron text-[11px] font-bold text-zinc-400 hover:text-gold-bright transition" title="خمن الصور">05</a>
+  </aside>
+
+  <!-- Floating Tactical Back-to-Top Button with SVG Progress Ring -->
+  <button id="back-to-top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="العودة للأعلى"
+          class="fixed bottom-6 left-6 z-40 w-12 h-12 rounded-full bg-black/85 border border-gold/45 backdrop-blur-xl text-gold-bright flex items-center justify-center shadow-[0_0_24px_rgba(212,175,55,0.35)] opacity-0 pointer-events-none translate-y-4 transition-all duration-300 hover:scale-110 hover:border-gold-bright cursor-pointer">
+    <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(212,175,55,0.18)" stroke-width="2.5"></circle>
+      <circle id="top-ring-progress" cx="24" cy="24" r="20" fill="none" stroke="#f7de8b" stroke-width="2.5" stroke-dasharray="125.6" stroke-dashoffset="125.6" stroke-linecap="round"></circle>
+    </svg>
+    <span class="font-orbitron text-sm font-black">↑</span>
+  </button>
+
+  <!-- Archive Preview Modal -->
+  <div id="archive-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="hud-card hud-corners w-full max-w-xl p-6 space-y-4">
+      <span class="c-tr"></span><span class="c-tl"></span><span class="c-br"></span><span class="c-bl"></span>
+      <div class="flex items-center justify-between border-b border-gold/20 pb-3">
+        <span id="archive-modal-tag" class="px-2.5 py-1 rounded-lg bg-gold/15 border border-gold/40 font-orbitron text-[11px] font-bold text-gold-bright">ARCHIVE // KICK</span>
+        <button onclick="closeArchiveModal()" class="w-9 h-9 rounded-xl bg-zinc-900 border border-gold/30 text-zinc-300 hover:text-gold-bright transition cursor-pointer">✕</button>
+      </div>
+      <div class="relative aspect-video rounded-2xl overflow-hidden bg-zinc-950 border border-gold/25">
+        <img id="archive-modal-img" src="" alt="Preview" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex items-end p-4">
+          <div>
+            <h3 id="archive-modal-title" class="text-lg sm:text-xl font-black text-white"></h3>
+            <p id="archive-modal-meta" class="text-xs text-gold-bright mt-1"></p>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3">
+        <button onclick="closeArchiveModal()" class="px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-bold text-zinc-300 hover:bg-zinc-800 transition cursor-pointer">إغلاق</button>
+        <a id="archive-modal-link" href="https://kick.com/alfhdyq8/videos" target="_blank" rel="noopener noreferrer"
+           class="gold-btn px-6 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2">
+          <span>مشاهدة على Kick</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Rules Modal (طريقة اللعب — خمن الصور) -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="hud-card hud-corners w-full max-w-xl p-6 sm:p-8 space-y-5">
+      <span class="c-tr"></span><span class="c-tl"></span><span class="c-br"></span><span class="c-bl"></span>
+      <div class="flex items-center justify-between border-b border-gold/25 pb-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-xl bg-gold/15 border border-gold/45 flex items-center justify-center text-gold-bright text-lg">📜</span>
+          <div>
+            <span class="font-orbitron text-[10px] tracking-widest text-gold-bright">GAME RULES // FHDY ARENA</span>
+            <h3 class="text-xl sm:text-2xl font-black text-white">طريقة اللعب — خمن الصور</h3>
+          </div>
+        </div>
+        <button onclick="closeRulesModal()" class="w-9 h-9 rounded-xl bg-zinc-900 border border-gold/30 text-zinc-300 hover:text-gold-bright transition cursor-pointer">✕</button>
+      </div>
+
+      <ol class="space-y-3 text-sm sm:text-base text-zinc-200 leading-relaxed font-semibold">
+        <li class="flex items-start gap-3 p-3 rounded-xl bg-zinc-950/80 border border-gold/15">
+          <span class="font-orbitron font-black text-gold-bright shrink-0">1.</span>
+          <span>يُعرض للمتسابقين صورة أو رموز وحروف تعبّر عن اسم شخص، دولة، مدينة، مكان، حيوان، فيلم، أكلة أو شخصية.</span>
+        </li>
+        <li class="flex items-start gap-3 p-3 rounded-xl bg-zinc-950/80 border border-gold/15">
+          <span class="font-orbitron font-black text-gold-bright shrink-0">2.</span>
+          <span>يفكر اللاعبون بسرعة ويعلنون تخمينهم في الشات أو الصوت قبل الآخرين.</span>
+        </li>
+        <li class="flex items-start gap-3 p-3 rounded-xl bg-zinc-950/80 border border-gold/15">
+          <span class="font-orbitron font-black text-gold-bright shrink-0">3.</span>
+          <span>أول لاعب يجيب بشكل صحيح يحصل على نقطة واحدة (أو نقاط إضافية للسرعة في الوضع الفردي).</span>
+        </li>
+        <li class="flex items-start gap-3 p-3 rounded-xl bg-zinc-950/80 border border-gold/15">
+          <span class="font-orbitron font-black text-gold-bright shrink-0">4.</span>
+          <span>كل جولة تتكوّن من 20 سؤال متجدد بالكامل وبدون تكرار من بنك ضخم يضم 720 سؤال متنوع.</span>
+        </li>
+        <li class="flex items-start gap-3 p-3 rounded-xl bg-zinc-950/80 border border-gold/15">
+          <span class="font-orbitron font-black text-gold-bright shrink-0">5.</span>
+          <span>تتوفر جميع الفئات للاعبين مجاناً مع إمكانية اختيار فئة محددة أو اللعب الشامل.</span>
+        </li>
+        <li class="flex items-start gap-3 p-3 rounded-xl bg-zinc-950/80 border border-gold/15">
+          <span class="font-orbitron font-black text-gold-bright shrink-0">6.</span>
+          <span>في نهاية اللعبة، الفائز هو من جمع أكبر عدد من النقاط!</span>
+        </li>
+      </ol>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button onclick="closeRulesModal()" class="px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-bold text-zinc-300 hover:bg-zinc-800 transition cursor-pointer">إغلاق</button>
+        <button onclick="closeRulesModal(); startRebusGame();" class="gold-btn px-6 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">ابدأ اللعب الآن ←</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 px-5 py-3 rounded-2xl bg-[#101013]/95 border border-gold/65 text-gold-bright shadow-2xl backdrop-blur-xl">
+    <span class="w-2.5 h-2.5 rounded-full bg-gold animate-ping"></span>
+    <span id="toast-msg" class="text-xs sm:text-sm font-extrabold">تم الحفظ بنجاح!</span>
+  </div>
+
+  <!-- Update Numbers & Goals Modal -->
+  <div id="stats-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="hud-card hud-corners w-full max-w-lg p-6 sm:p-7 space-y-5">
+      <span class="c-tr"></span><span class="c-tl"></span><span class="c-br"></span><span class="c-bl"></span>
+      <div class="flex items-center justify-between border-b border-gold/20 pb-3.5">
+        <div>
+          <span class="font-orbitron text-[10px] tracking-widest text-gold-bright">HUD TELEMETRY // UPDATE</span>
+          <h3 class="text-xl font-black text-white">تحديث الأرقام والأهداف</h3>
+        </div>
+        <button onclick="closeStatsModal()" class="w-9 h-9 rounded-xl bg-zinc-900 border border-gold/30 text-zinc-300 hover:text-gold-bright transition cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-zinc-400 mb-1.5">المتابعين الحاليين (هدف 50,000)</label>
+          <input id="input-followers" type="number" min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-gold/30 text-white font-orbitron focus:outline-none focus:border-gold-bright" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-400 mb-1.5">مشاهدين البث الآن</label>
+          <input id="input-viewers" type="number" min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-gold/30 text-white font-orbitron focus:outline-none focus:border-gold-bright" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-zinc-400 mb-1.5">إجمالي مشاهدات القناة</label>
+          <input id="input-total-views" type="number" min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-gold/30 text-white font-orbitron focus:outline-none focus:border-gold-bright" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button onclick="closeStatsModal()" class="px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-bold text-zinc-300 hover:bg-zinc-800 transition cursor-pointer">إلغاء</button>
+        <button onclick="saveStatsFromModal()" class="gold-btn px-6 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">حفظ وتحديث</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-wrapper flex flex-col min-h-screen">
+
+    <!-- SLEEK CLEAN STICKY HEADER -->
+    <header class="sticky top-0 z-50 border-b border-gold/20 bg-[#050506]/82 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+        <!-- Brand Monogram + Wordmark -->
+        <a href="#hero" class="flex items-center gap-3 shrink-0 group">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-gold/30 via-gold-deep/15 to-black border border-gold/55 flex items-center justify-center shadow-lg group-hover:scale-105 transition">
+            <span class="font-orbitron font-black italic text-xs gold-gradient-text tracking-tighter">FHDY</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="font-orbitron font-black text-lg sm:text-xl tracking-wider text-white" dir="ltr">
+              alfhdy<span class="text-gold-bright">Q8</span>
+            </span>
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/35 text-[10px] font-orbitron font-bold text-emerald-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+              ONLINE
+            </span>
+          </div>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-bold text-zinc-300">
+          <a href="#stream" class="hover:text-gold-bright transition">البث المباشر</a>
+          <a href="#socials" class="hover:text-gold-bright transition">ساحة التواصل</a>
+          <a href="#community" class="hover:text-gold-bright transition">مقر المجتمع</a>
+          <a href="#support" class="hover:text-gold-bright transition">الدعم</a>
+          <a href="#archive" class="hover:text-gold-bright transition">الأرشيف</a>
+          <a href="#rebus-game" class="text-gold-bright hover:text-white transition flex items-center gap-1.5">
+            <span>خمن الصور</span>
+            <span class="px-1.5 py-0.5 rounded bg-gold/20 border border-gold/40 font-orbitron text-[9px]">720 Q</span>
+          </a>
+        </nav>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <button onclick="openStatsModal()"
+                  class="px-3 py-2 rounded-xl bg-zinc-900/90 border border-gold/30 hover:border-gold-bright text-xs font-bold text-zinc-200 hover:text-gold-bright flex items-center gap-1.5 transition hover:-translate-y-0.5 cursor-pointer">
+            <span>⚙</span>
+            <span class="hidden sm:inline">تحديث الأرقام</span>
+          </button>
+          <a href="https://kick.com/alfhdyQ8/subscribe" target="_blank" rel="noopener noreferrer"
+             class="gold-btn px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm">
+            اشترك الآن
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-14">
+
+      <!-- 00: CLEAN TRANSPARENT HERO TYPOGRAPHY (فهدي ▪ ALFHDYQ8) -->
+      <section id="hero" class="py-14 sm:py-24 flex flex-col items-center justify-center text-center">
+        <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 md:gap-8">
+          <h1 class="hero-white-text hero-anim-right text-5xl sm:text-7xl md:text-8xl font-black tracking-tight leading-none">
+            فهدي
+          </h1>
+          <span class="hero-anim-center inline-block w-4 h-4 sm:w-5 sm:h-5 bg-gradient-to-br from-gold-bright via-gold to-gold-deep shadow-[0_0_22px_rgba(247,222,139,0.95)] rounded-[2px] animate-pulse"></span>
+          <span class="font-orbitron font-black hero-anim-left text-4xl sm:text-6xl md:text-7xl gold-gradient-text tracking-wider leading-none" dir="ltr">
+            ALFHDYQ8
+          </span>
+        </div>
+
+        <!-- Sleek Horizontal Gold Hairline with Glowing Center Diamond -->
+        <div class="mt-7 w-full max-w-md flex items-center justify-center gap-3 hero-line-expand">
+          <div class="h-[1px] flex-1 bg-gradient-to-l from-gold/80 via-gold/35 to-transparent"></div>
+          <div class="w-2.5 h-2.5 bg-gold-bright diamond-pulse"></div>
+          <div class="h-[1px] flex-1 bg-gradient-to-r from-gold/80 via-gold/35 to-transparent"></div>
+        </div>
+      </section>
+
+      <!-- LIVE STREAM THEATER + TELEMETRY & 50K GOAL HUD -->
+      <section id="stream" class="space-y-5 hud-reveal">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-full bg-red-500/15 border border-red-500/45 text-red-400 text-xs font-extrabold flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+              <span id="live-status-text">LIVE // KICK</span>
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-white">
+              البث المباشر — <span class="gold-gradient-text font-orbitron" dir="ltr">alfhdyQ8</span>
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="copyStreamUrl()"
+                    class="px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-gold/30 hover:border-gold-bright text-xs font-bold text-zinc-200 hover:text-gold-bright flex items-center gap-1.5 transition cursor-pointer">
+              <span>🔗</span>
+              <span>نسخ رابط البث</span>
+            </button>
+            <button id="theater-btn" onclick="toggleTheaterMode()"
+                    class="px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-gold/30 hover:border-gold-bright text-xs font-bold text-gold-bright flex items-center gap-1.5 transition cursor-pointer">
+              <span>⛶</span>
+              <span id="theater-label">وضع المسرح</span>
+            </button>
+            <a href="https://kick.com/alfhdyq8" target="_blank" rel="noopener noreferrer"
+               class="px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-zinc-700 hover:border-gold/50 text-xs font-bold text-zinc-300 hover:text-gold-bright flex items-center gap-1.5 transition">
+              <span>فتح البث في نافذة مستقلة</span>
+              <span>↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Stream + Chat Grid -->
+        <div id="stream-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- Kick Video Player -->
+          <div id="player-col" class="lg:col-span-8 hud-card hud-corners hud-scan-beam p-2 transition-all duration-300">
+            <span class="c-tr"></span><span class="c-tl"></span><span class="c-br"></span><span class="c-bl"></span>
+            <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-gold/25">
+              <iframe
+                src="https://player.kick.com/alfhdyq8"
+                class="w-full h-full border-0"
+                allowfullscreen="true"
+                scrolling="no"
+                allow="autoplay; fullscreen; picture-in-picture"
+                title="alfhdyq8 Kick Live Stream">
+              </iframe>
+            </div>
+          </div>
+
+          <!-- Kick Live Chat -->
+          <div id="chat-col" class="lg:col-span-4 hud-card hud-corners p-2 flex flex-col min-h-[430px] lg:min-h-0">
+            <span class="c-tr"></span><span class="c-tl"></span><span class="c-br"></span><span class="c-bl"></span>
+            <div class="px-3.5 py-2.5 border-b border-gold/20 flex items-center justify-between bg-black/60 rounded-t-2xl">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-gold-bright animate-ping"></span>
+                <span class="text-xs font-extrabold text-white">شات البث المباشر</span>
+              </div>
+              <span class="font-orbitron text-[10px] text-gold/85 tracking-widest">CHAT // LIVE</span>
+            </div>
+            <div class="flex-1 w-full bg-[#09090b] rounded-b-2xl overflow-hidden">
+              <iframe
+                src="https://kick.com/popout/alfhdyq8/chat"
+                class="w-full h-full min-h-[385px] border-0"
+                title="alfhdyq8 Kick Popout Chat">
+              </iframe>
+            </div>
+          </div>
+        </div>
+
+        <!-- HUD STATS & 50,000 FOLLOWERS GOAL DASHBOARD -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Card 1: Live Viewers -->
+          <div class="lg:col-span-3 hud-card hud-corners p-5 flex items-center justify-between">
+            <span class="c-tr"></span><span class="c-bl"></span>
+            <div>
+              <div class="flex items-center gap-2 text-xs font-bold text-zinc-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>مشاهدين البث الآن</span>
+              </div>
+              <div id="stat-viewers" class="font-orbitron font-black text-2xl sm:text-3xl text-white mt-2" dir="ltr">1,240</div>
+              <span id="api-sync-badge" class="inline-block mt-1 font-orbitron text-[10px] text-emerald-400/90">LIVE TELEMETRY</span>
+            </div>
+            <div class="relative w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-400/35 flex items-center justify-center text-emerald-300 shrink-0">
+              <span class="absolute inset-0 rounded-2xl border border-dashed border-emerald-400/30 spin-slow"></span>
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Card 2: Total Channel Views -->
+          <div class="lg:col-span-3 hud-card hud-corners p-5 flex items-center justify-between">
+            <span class="c-tr"></span><span class="c-bl"></span>
+            <div>
+              <div class="text-xs font-bold text-zinc-400">إجمالي مشاهدات القناة</div>
+              <div id="stat-total-views" class="font-orbitron font-black text-2xl sm:text-3xl gold-gradient-text mt-2" dir="ltr">248,950</div>
+              <span class="inline-block mt-1 font-orbitron text-[10px] text-gold/75">CHANNEL VIEWS</span>
+            </div>
+            <div class="relative w-12 h-12 rounded-2xl bg-gold/10 border border-gold/35 flex items-center justify-center text-gold-bright shrink-0">
+              <span class="absolute inset-0 rounded-2xl border border-dashed border-gold/35 spin-reverse"></span>
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Card 3: 50,000 Followers Goal -->
+          <div class="lg:col-span-6 hud-card hud-corners p-5 flex flex-col justify-between gap-3">
+            <span class="c-tr"></span><span class="c-bl"></span>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-gold/15 border border-gold/40 font-orbitron text-[10px] font-bold text-gold-bright">ROAD TO 50K</span>
+                <h3 class="text-base sm:text-lg font-black text-white">هدف المتابعين 50,000</h3>
+              </div>
+              <div class="flex items-center gap-2" dir="ltr">
+                <span id="stat-followers" class="font-orbitron font-black text-lg text-gold-bright">38,450</span>
+                <span class="font-orbitron text-xs text-zinc-500">/ 50,000</span>
+                <span id="stat-followers-pct" class="px-2 py-0.5 rounded-full bg-gold/15 border border-gold/40 font-orbitron text-[11px] font-bold text-gold-bright">76.9%</span>
+              </div>
+            </div>
+
+            <div class="relative w-full h-3.5 rounded-full bg-zinc-950 border border-gold/30 overflow-hidden p-0.5">
+              <div id="bar-followers" class="relative h-full rounded-full bg-gradient-to-l from-gold-bright via-gold to-gold-deep progress-shimmer transition-all duration-700" style="width: 76.9%;"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="stat-remaining" class="font-extrabold text-gold-bright">فاضل 11,550 متابع ونوصل 50,000! 🔥</span>
+              <button onclick="openStatsModal()" class="text-zinc-400 hover:text-gold-bright font-bold underline underline-offset-4 transition cursor-pointer">تعديل الأرقام</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactical Live HUD Ticker Bar -->
+        <div class="hud-card px-4 py-3 flex items-center gap-3 border-gold/30 bg-black/75 overflow-hidden">
+          <div class="flex items-center gap-2 px-3 py-1 rounded-lg bg-gold/15 border border-gold/40 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-gold-bright animate-ping"></span>
+            <span class="font-orbitron text-[10px] font-black tracking-widest text-gold-bright">FHDY HUD</span>
+          </div>
+          <div class="overflow-hidden flex-1 relative">
+            <div class="hud-marquee-track gap-10 text-xs font-bold text-zinc-300">
+              <span>🔥 طريق الـ 50,000 متابع مستمر — لا تنسى المتابعة والاشتراك في قناة Kick!</span>
+              <span class="text-gold-bright">★</span>
+              <span>🫡 انضم لسيرفر المحازم الرسمي على ديسكورد للفعاليات والرومات الصوتية</span>
+              <span class="text-gold-bright">★</span>
+              <span>⚡ ادعم البث عبر دكان (مدى • أبل باي) مع ظهور تنبيهك واسمك مباشرة على الشاشة</span>
+              <span class="text-gold-bright">★</span>
+              <span>🎮 جرّب لعبة خمن الصور بالأسفل — 720 سؤال متنوع بدون تكرار!</span>
+              <span class="text-gold-bright">★</span>
+              <span>🔥 طريق الـ 50,000 متابع مستمر — لا تنسى المتابعة والاشتراك في قناة Kick!</span>
+              <span class="text-gold-bright">★</span>
+              <span>🫡 انضم لسيرفر المحازم الرسمي على ديسكورد للفعاليات والرومات الصوتية</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUBSCRIBER TIERS & BADGES BAR (7 BADGES ONLY — NO 2Y) -->
+      <section class="hud-card hud-corners p-5 sm:p-7 hud-reveal">
+        <span class="c-tr"></span><span class="c-tl"></span><span class="c-br"></span><span class="c-bl"></span>
+        <div class="flex flex-col xl:flex-row items-center justify-between gap-6">
+          <div class="flex flex-wrap sm:flex-nowrap items-center justify-between xl:justify-start gap-4 w-full xl:w-auto border-b xl:border-b-0 border-gold/15 pb-5 xl:pb-0">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-bright via-gold to-gold-deep flex items-center justify-center shadow-lg shadow-gold/25 shrink-0 float-subtle">
+                <span class="font-orbitron font-black text-3xl text-black">K</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 text-xs font-bold text-gold-bright mb-1">
+                  <span class="w-2 h-2 rounded-full bg-gold-bright"></span>
+                  <span>• KICK • اشتراكات القناة</span>
+                </div>
+                <div class="font-orbitron font-black text-2xl sm:text-3xl text-white tracking-tight" dir="ltr">alfhdyQ8</div>
+              </div>
+            </div>
+
+            <a href="https://kick.com/alfhdyQ8/subscribe" target="_blank" rel="noopener noreferrer"
+               class="gold-btn px-6 py-3 rounded-full text-sm flex items-center gap-2 shrink-0">
+              <span>اشترك الآن</span>
+              <span>←</span>
+            </a>
+          </div>
+
+          <!-- ONLY 7 FHD Badges -->
+          <div class="w-full xl:w-auto">
+            <div class="flex items-center justify-between xl:justify-end gap-2.5 mb-3">
+              <span id="badge-tier-hint" class="text-xs font-bold text-zinc-400 transition">شارات المشتركين (اختر شارة للمعاينة)</span>
+              <span class="w-6 h-6 rounded-full border border-gold/50 text-gold-bright text-xs font-orbitron font-bold flex items-center justify-center">7</span>
+            </div>
+
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-2.5">
+              <button type="button" onclick="previewBadge('شارة الشهر الأول — البرونزية 🥉')" class="badge-item bg-zinc-950/90 border border-gold/15 hover:border-gold/60 rounded-xl p-2.5 flex flex-col items-center justify-center text-center transition cursor-pointer">
+                <span class="fhd-badge badge-1m">FHD</span>
+                <span class="text-[11px] font-orbitron text-zinc-400 mt-1.5">1M</span>
+              </button>
+              <button type="button" onclick="previewBadge('شارة الشهرين — الفضية 🥈')" class="badge-item bg-zinc-950/90 border border-gold/15 hover:border-gold/60 rounded-xl p-2.5 flex flex-col items-center justify-center text-center transition cursor-pointer">
+                <span class="fhd-badge badge-2m">FHD</span>
+                <span class="text-[11px] font-orbitron text-zinc-400 mt-1.5">2M</span>
+              </button>
+              <button type="button" onclick="previewBadge('شارة 3 أشهر — الذهبية 🥇')" class="badge-item bg-zinc-950/90 border border-gold/15 hover:border-gold/60 rounded-xl p-2.5 flex flex-col items-center justify-center text-center transition cursor-pointer">
+                <span class="fhd-badge badge-3m">FHD</span>
+                <span class="text-[11px] font-orbitron text-zinc-400 mt-1.5">3M</span>
+              </button>
+              <button type="button" onclick="previewBadge('شارة 6 أشهر — الزمردية 💎')" class="badge-item bg-zinc-950/90 border border-gold/15 hover:border-emerald-400/60 rounded-xl p-2.5 flex flex-col items-center justify-center text-center transition cursor-pointer">
+                <span class="fhd-badge badge-6m">FHD</span>
+                <span class="text-[11px] font-orbitron text-zinc-400 mt-1.5">6M</span>
+              </button>
+              <button type="button" onclick="previewBadge('شارة 9 أشهر — الياقوتية ⚡')" class="badge-item bg-zinc-950/90 border border-red-500/20 hover:border-red-400/75 rounded-xl p-2.5 flex flex-col items-center justify-center text-center transition cursor-pointer">
+                <span class="fhd-badge badge-9m">FHD</span>
+                <span class="text-[11px] font-orbitron text-zinc-400 mt-1.5">9M</span>
+              </button>
+              <button type="button" onclick="previewBadge('شارة السنة — الملكية 💙')" class="badge-item bg-zinc-950/90 border border-blue-500/20 hover:border-blue-400/75 rounded-xl p-2.5 flex flex-col items-center justify-center text-center transition cursor-pointer">
+                <span class="fhd-badge badge-1y">FHD</span>
+                <span class="text-[11px] font-orbitron text-zinc-400 mt-1.5">1Y</span>
+              </button>
+              <button type="button" onclick="previewBadge('شارة سنة ونصف — الأسطورية 🔥👑')" class="badge-item bg-zinc-950/90 border border-orange-500/25 hover:border-orange-400/80 rounded-xl p-2.5 flex flex-col items-center justify-center text-center transition col-span-2 sm:col-span-1 cursor-pointer">
+                <span class="fhd-badge badge-15y">FHD</span>
+                <span class="text-[11px] font-orbitron text-gold-bright font-bold mt-1.5">1.5Y</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 01: SOCIAL ARENA (ساحة التواصل) -->
+      <section id="socials" class="space-y-6 hud-reveal">
+        <div class="flex items-center gap-4 border-b border-gold/15 pb-4 section-divider-kinetic">
+          <span class="section-num">01</span>
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-2xl sm:text-3xl font-black text-white">ساحة التواصل</h2>
+              <span class="font-orbitron text-xs text-gold/75 tracking-widest hidden sm:inline">SOCIAL ARENA</span>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-400">كل المنصات الرسمية في مكان واحد.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <!-- Featured Wide Kick Card -->
+          <a href="https://kick.com/alfhdyq8" target="_blank" rel="noopener noreferrer"
+             class="md:col-span-7 hud-card hud-corners p-6 flex items-center justify-between group border-gold/45 bg-gradient-to-l from-gold/10 via-zinc-950/90 to-zinc-950/95">
+            <span class="c-tr"></span><span class="c-bl"></span>
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-gold/15 border border-gold/45 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                <span class="font-orbitron font-black text-3xl text-gold-bright">K</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="font-orbitron text-xs font-bold text-gold-bright">KICK •</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-gold-bright text-black text-[11px] font-black">★ الأساسية</span>
+                </div>
+                <h3 class="font-orbitron text-2xl sm:text-3xl font-black text-white group-hover:text-gold-bright transition" dir="ltr">alfhdyQ8</h3>
+                <p class="text-xs text-zinc-400 mt-1">البث المباشر الأساسي</p>
+              </div>
+            </div>
+            <div class="flex flex-col items-center gap-1 shrink-0">
+              <span class="w-11 h-11 rounded-full border border-gold/45 flex items-center justify-center text-gold-bright group-hover:bg-gold-bright group-hover:text-black transition">←</span>
+              <span class="text-[11px] text-zinc-400 font-bold">تابع</span>
+            </div>
+          </a>
+
+          <!-- WhatsApp -->
+          <a href="https://whatsapp.com/channel/0029Vb9fwqGKLaHo0h2WsR2Z" target="_blank" rel="noopener noreferrer"
+             class="md:col-span-5 hud-card hud-corners p-6 flex items-center justify-between group">
+            <span class="c-tr"></span><span class="c-bl"></span>
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-zinc-900 border border-gold/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                <svg class="w-7 h-7 text-gold-bright" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                </svg>
+              </div>
+              <div>
+                <span class="font-orbitron text-[11px] font-bold text-gold-bright">WHATSAPP •</span>
+                <h3 class="text-xl font-black text-white group-hover:text-gold-bright transition">محازمي 🫡</h3>
+                <p class="text-xs text-zinc-400 mt-0.5">تنبيهات البث</p>
+              </div>
+            </div>
+            <div class="flex flex-col items-center gap-1 shrink-0">
+              <span class="w-10 h-10 rounded-full border border-gold/35 flex items-center justify-center text-gold-bright group-hover:bg-gold-bright group-hover:text-black transition">←</span>
+              <span class="text-[11px] text-zinc-400 font-bold">تابع</span>
+            </div>
+          </a>
+
+          <!-- Discord -->
+          <a href="https://discord.com/invite/fhdy" target="_blank" rel="noopener noreferrer"
+             class="md:col-span-6 hud-card hud-corners p-6 flex items-center justify-between group">
+            <span class="c-tr"></span><span class="c-bl"></span>
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-zinc-900 border border-gold/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                <svg class="w-7 h-7 text-gold-bright" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+                </svg>
+              </div>
+              <div>
+                <span class="font-orbitron text-[11px] font-bold text-gold-bright">DISCORD •</span>
+                <h3 class="text-xl font-black text-white group-hover:text-gold-bright transition">FHDY Community</h3>
+                <p class="text-xs text-zinc-400 mt-0.5">المجتمع</p>
+              </div>
+            </div>
+            <div class="flex flex-col items-center gap-1 shrink-0">
+              <span class="w-10 h-10 rounded-full border border-gold/35 flex items-center justify-center text-gold-bright group-hover:bg-gold-bright group-hover:text-black transition">←</span>
+              <span class="text-[11px] text-zinc-400 font-bold">دخول</span>
+            </div>
+          </a>
+
+          <!-- X (Twitter) -->
+          <a href="https://x.com/alfhdyq8" target="_blank" rel="noopener noreferrer"
+             class="md:col-span-6 hud-card hud-corners p-6 flex items-center justify-between group">
+            <span class="c-tr"></span><span class="c-bl"></span>
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-zinc-900 border border-gold/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                <svg class="w-6 h-6 text-gold-bright" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+              </div>
+              <div>
+                <span class="font-orbitron text-[11px] font-bold text-gold-bright">X •</span>
+                <h3 class="font-orbitron text-xl font-black text-white group-hover:text-gold-bright transition" dir="ltr">@alfhdyq8</h3>
+                <p class="text-xs text-zinc-400 mt-0.5">الأخبار</p>
+              </div>
+            </div>
+            <div class="flex flex-col items-center gap-1 shrink-0">
+              <span class="w-10 h-10 rounded-full border border-gold/35 flex items-center justify-center text-gold-bright group-hover:bg-gold-bright group-hover:text-black transition">←</span>
+              <span class="text-[11px] text-zinc-400 font-bold">تابع</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 02: COMMUNITY HQ (مقر المجتمع — DISCORD) -->
+      <section id="community" class="space-y-6 hud-reveal">
+        <div class="flex items-center gap-4 border-b border-gold/15 pb-4 section-divider-kinetic">
+          <span class="section-num">02</span>
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-2xl sm:text-3xl font-black text-white">مقر المجتمع</h2>
+              <span class="font-orbitron text-xs text-gold/75 tracking-widest hidden sm:inline">COMMUNITY HQ</span>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-400">سيرفر الديسكورد الرسمي بهوية FHDY.</p>
+          </div>
+        </div>
+
+        <div class="hud-card hud-corners overflow-hidden">
+          <span class="c-tr"></span><span class="c-tl"></span><span class="c-br"></span><span class="c-bl"></span>
+          <div class="relative p-6 sm:p-9 marble-bg border-b border-gold/25 overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+              <div class="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-right">
+                <div class="relative w-24 h-24 rounded-full bg-black/90 border-2 border-gold shadow-[0_0_32px_rgba(212,175,55,0.38)] flex items-center justify-center shrink-0">
+                  <div class="absolute inset-1.5 rounded-full border border-dashed border-gold/65 spin-slow"></div>
+                  <span class="font-orbitron font-black italic text-xl gold-gradient-text tracking-tight">FHDY</span>
+                  <span class="w-4 h-4 rounded-full bg-emerald-400 border-2 border-black absolute bottom-1 left-1 shadow-lg"></span>
+                </div>
+                <div>
+                  <span class="font-orbitron text-[11px] tracking-widest text-gold-bright font-bold">DISCORD // FHDY IDENTITY</span>
+                  <h3 class="font-orbitron text-2xl sm:text-3xl font-black text-white tracking-wider mt-1" dir="ltr">F × H × D × Y</h3>
+                  <p class="text-xs sm:text-sm text-zinc-300 mt-1">سيرفر محازمي الرسمي — القلعة الرقمية للفرقة والفعاليات</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-black/75 border border-emerald-500/35 backdrop-blur-md">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs font-extrabold text-emerald-300">القلعة حية • ONLINE</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-4 bg-zinc-950/90">
+            <div class="font-orbitron text-xs tracking-widest text-zinc-500" dir="ltr">// SQUAD FREQUENCY</div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-zinc-900/80 border border-gold/15 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-sm font-black text-white">قاعات مفتوحة — الفرقة بالداخل</div>
+                  <div class="font-orbitron text-[11px] text-gold-bright/85 mt-1" dir="ltr">TEXT • VOICE • EVENTS • GIVEAWAYS</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300 shrink-0">
+                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-zinc-900/80 border border-gold/15 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-sm font-black text-white">رابط الدعوة المباشر</div>
+                  <div class="font-orbitron text-xs text-zinc-400 mt-1" dir="ltr">discord.com/invite/fhdy</div>
+                </div>
+                <button onclick="copyInvite()" id="copy-btn"
+                        class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-gold/35 text-xs font-bold text-gold-bright transition shrink-0 cursor-pointer">
+                  نسخ الرابط
+                </button>
+              </div>
+            </div>
+
+            <a href="https://discord.com/invite/fhdy" target="_blank" rel="noopener noreferrer"
+               class="gold-btn w-full py-4 rounded-2xl text-base flex items-center justify-center gap-3 mt-2">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+              </svg>
+              <span>انضم للفرقة الآن</span>
+              <span>←</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03: SUPPORT (الدعم — DOKAN & CREATORS) -->
+      <section id="support" class="space-y-6 hud-reveal">
+        <div class="flex items-center gap-4 border-b border-gold/15 pb-4 section-divider-kinetic">
+          <span class="section-num">03</span>
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-2xl sm:text-3xl font-black text-white">الدعم</h2>
+              <span class="font-orbitron text-xs text-gold/75 tracking-widest hidden sm:inline">SUPPORT</span>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-400">دعمك المباشر يساهم في تطوير جودة البث والمحتوى.</p>
+          </div>
+        </div>
+
+        <div class="hud-card hud-corners p-6 sm:p-8 border-gold/45 bg-gradient-to-l from-gold/10 via-zinc-950/90 to-zinc-950/95">
+          <span class="c-tr"></span><span class="c-tl"></span><span class="c-br"></span><span class="c-bl"></span>
+          <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div class="flex items-start sm:items-center gap-5">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-zinc-900 border border-gold/55 flex items-center justify-center shrink-0 shadow-lg float-subtle">
+                <svg class="w-9 h-9 text-gold-bright" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="px-2.5 py-0.5 rounded-full bg-gold/15 border border-gold/45 text-gold-bright font-orbitron text-[10px] font-bold">LIVE •</span>
+                  <span class="text-xs font-bold text-gold-bright">دكان • إرسال دعم</span>
+                </div>
+                <h3 class="font-orbitron text-2xl sm:text-3xl font-black text-white tracking-wide" dir="ltr">DOKAN & CREATORS</h3>
+                <p class="text-xs sm:text-sm text-zinc-400 mt-1">مدى • أبل باي • بطاقات</p>
+
+                <div class="flex flex-wrap items-center gap-2 mt-3">
+                  <span class="px-3 py-1 rounded-full bg-zinc-900 border border-gold/25 text-xs font-bold text-gold-bright">✓ تنبيه فوري</span>
+                  <span class="px-3 py-1 rounded-full bg-zinc-900 border border-gold/25 text-xs font-bold text-gold-bright">✓ اسمك على الشاشة</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="w-full lg:w-auto flex flex-col items-center gap-2">
+              <a href="https://tip.dokan.sa/alfhdyq8" target="_blank" rel="noopener noreferrer"
+                 class="gold-btn w-full lg:w-72 py-4 px-6 rounded-2xl text-base flex items-center justify-between">
+                <span>ادعم عبر دكان</span>
+                <span class="w-8 h-8 rounded-xl bg-black/15 flex items-center justify-center font-bold">←</span>
+              </a>
+              <span class="text-[11px] text-zinc-500">🔒 آمن • فوري • tip.dokan.sa/alfhdyq8</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04: ARCHIVE SECTION (الأرشيف — اللقطات والبثوث السابقة) -->
+      <section id="archive" class="space-y-6 hud-reveal">
+        <div class="flex items-center gap-4 border-b border-gold/15 pb-4 section-divider-kinetic">
+          <span class="section-num">04</span>
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-2xl sm:text-3xl font-black text-white">الأرشيف</h2>
+              <span class="font-orbitron text-xs text-gold/75 tracking-widest hidden sm:inline">ARCHIVE</span>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-400">اللقطات والبثوث السابقة.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Right Panel (in RTL): آخر اللقطات (6 CLIPS • FRESH) -->
+          <div class="lg:col-span-6 hud-card hud-corners p-5 sm:p-6 flex flex-col gap-5">
+            <span class="c-tr"></span><span class="c-tl"></span><span class="c-br"></span><span class="c-bl"></span>
+            <div class="flex items-center justify-between gap-3 border-b border-gold/15 pb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-bright via-gold to-gold-deep flex items-center justify-center text-black shadow-lg shadow-gold/25 shrink-0">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-lg sm:text-xl font-black text-white">آخر اللقطات</h3>
+                  <span class="font-orbitron text-[10px] tracking-widest text-gold/80">6 CLIPS • FRESH</span>
+                </div>
+              </div>
+              <a href="https://kick.com/alfhdyq8/clips" target="_blank" rel="noopener noreferrer"
+                 class="px-3.5 py-2 rounded-xl bg-zinc-900/90 hover:bg-gold hover:text-black border border-gold/30 text-xs font-extrabold text-zinc-200 transition flex items-center gap-1.5">
+                <span>عرض الكل</span>
+                <span>←</span>
+              </a>
+            </div>
+
+            <div id="clips-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Left Panel (in RTL): البثوث السابقة (3 VODS • ARCHIVE) -->
+          <div class="lg:col-span-6 hud-card hud-corners p-5 sm:p-6 flex flex-col gap-5">
+            <span class="c-tr"></span><span class="c-tl"></span><span class="c-br"></span><span class="c-bl"></span>
+            <div class="flex items-center justify-between gap-3 border-b border-gold/15 pb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-bright via-gold to-gold-deep flex items-center justify-center text-black shadow-lg shadow-gold/25 shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-lg sm:text-xl font-black text-white">البثوث السابقة</h3>
+                  <span class="font-orbitron text-[10px] tracking-widest text-gold/80">3 VODS • ARCHIVE</span>
+                </div>
+              </div>
+              <a href="https://kick.com/alfhdyq8/videos" target="_blank" rel="noopener noreferrer"
+                 class="px-3.5 py-2 rounded-xl bg-zinc-900/90 hover:bg-gold hover:text-black border border-gold/30 text-xs font-extrabold text-zinc-200 transition flex items-center gap-1.5">
+                <span>عرض الكل</span>
+                <span>←</span>
+              </a>
+            </div>
+
+            <div id="vods-list" class="flex flex-col gap-3.5">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05: INTERACTIVE REBUS GAME (خمن الصور — تحدي المحازم — LAST SECTION) -->
+      <section id="rebus-game" class="space-y-6 hud-reveal">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-gold/15 pb-4 section-divider-kinetic">
+          <div class="flex items-center gap-4">
+            <span class="section-num">05</span>
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-2xl sm:text-3xl font-black text-white">خمن الصور</h2>
+                <span class="font-orbitron text-xs text-gold/75 tracking-widest hidden sm:inline">GUESS THE PICTURE</span>
+              </div>
+              <p class="text-xs sm:text-sm text-zinc-400">تحدي الذكاء والتركيز وسرعة البديهة — 720 سؤال متنوع بدون تكرار.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <span id="unseen-counter-badge" class="px-3.5 py-1.5 rounded-xl bg-zinc-950/90 border border-gold/35 text-xs font-extrabold text-gold-bright">
+              720 / 720 سؤال جديد متاح
+            </span>
+            <button onclick="resetSeenQuestions()" title="تصفير سجل الأسئلة التي تم لعبها"
+                    class="px-3 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300 hover:text-gold-bright transition cursor-pointer">
+              ↻ تصفير السجل
+            </button>
+          </div>
+        </div>
+
+        <!-- GAME LOBBY / INTRO CARD -->
+        <div id="rebus-lobby" class="hud-card hud-corners overflow-hidden">
+          <span class="c-tr"></span><span class="c-tl"></span><span class="c-br"></span><span class="c-bl"></span>
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            <!-- Left Visual Showcase (Phone Mockup with Bear + ي = دبي) -->
+            <div class="lg:col-span-5 p-6 sm:p-8 bg-gradient-to-br from-gold/15 via-zinc-950 to-black border-b lg:border-b-0 lg:border-l border-gold/20 flex flex-col items-center justify-center relative overflow-hidden">
+              <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle at 50% 50%, rgba(247,222,139,0.35), transparent 65%);"></div>
+
+              <!-- Tactical Smartphone Frame -->
+              <div class="relative w-full max-w-[330px] aspect-[16/9] rounded-[28px] bg-zinc-950 border-[5px] border-zinc-800 shadow-[0_20px_50px_rgba(0,0,0,0.9),0_0_30px_rgba(212,175,55,0.2)] flex items-center justify-center p-4 float-subtle">
+                <div class="absolute left-2 top-1/2 -translate-y-1/2 w-2 h-14 rounded-full bg-zinc-800 flex flex-col items-center justify-center gap-1.5">
+                  <span class="w-1 h-1 rounded-full bg-zinc-600"></span>
+                  <span class="w-1 h-4 rounded-full bg-zinc-700"></span>
+                </div>
+                <div class="w-full h-full rounded-[20px] bg-gradient-to-br from-[#161410] via-[#0d0c0a] to-[#1a160f] border border-gold/35 flex items-center justify-center gap-5 sm:gap-7 px-6">
+                  <span class="text-5xl sm:text-6xl drop-shadow-[0_6px_14px_rgba(0,0,0,0.8)] select-none">🐻</span>
+                  <span class="text-4xl sm:text-5xl font-black gold-gradient-text select-none">ي</span>
+                </div>
+              </div>
+
+              <div class="mt-4 flex items-center gap-2 px-3.5 py-1 rounded-full bg-black/75 border border-gold/30 text-[11px] font-bold text-zinc-300">
+                <span class="text-gold-bright">مثال:</span>
+                <span>🐻 (دب) + ي =</span>
+                <span class="text-gold-bright font-black">دبي</span>
+              </div>
+            </div>
+
+            <!-- Right Controls & Game Setup -->
+            <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6 bg-zinc-950/70">
+              <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-2xl sm:text-3xl font-black text-white">خمن الصور — تحدي المحازم</h3>
+                  <button onclick="openRulesModal()" class="text-xs sm:text-sm font-extrabold text-gold-bright underline underline-offset-4 hover:text-white transition cursor-pointer">
+                    قواعد اللعبة 📜
+                  </button>
+                </div>
+
+                <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                  <strong class="text-gold-bright">نبذة عن خمن الصورة:</strong> لعبة جماعية وتفاعلية تعتمد على الملاحظة والتركيز. تُعرض صورة أو رموز وحروف تعبّر عن كلمة أو جملة، ويُطلب من اللاعبين تخمين الإجابة بسرعة، ليصبح التحدي قائماً على الذكاء ورد الفعل السريع.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                  <span class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-gold/25 text-xs font-bold text-zinc-200">
+                    👥 عدد اللاعبين: <strong class="text-gold-bright">الحد الأدنى لاعبين (أو فردي)</strong>
+                  </span>
+                  <span class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-gold/25 text-xs font-bold text-zinc-200">
+                    🎯 الجولة: <strong class="text-gold-bright">20 سؤال بدون تكرار (من 720 سؤال)</strong>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Quick Setup Options -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-gold/15">
+                <div>
+                  <label class="block text-xs font-bold text-zinc-400 mb-1.5">نظام اللعب</label>
+                  <select id="rebus-mode-select" onchange="togglePlayerNamesBox()"
+                          class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-gold/30 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-gold-bright">
+                    <option value="party">🎙️ وضع البث / لاعبين (منح النقاط يدوياً للأسرع)</option>
+                    <option value="solo">⚡ وضع التحدي الفردي (كتابة الإجابة وتصحيح تلقائي)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-zinc-400 mb-1.5">اختر الفئة</label>
+                  <select id="rebus-cat-select"
+                          class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-gold/30 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-gold-bright">
+                    <option value="all">🌟 جميع الفئات (720 سؤال شامل)</option>
+                    <option value="countries">🌍 دول ومدن (120 سؤال)</option>
+                    <option value="movies">🎬 أفلام وأنمي ومسلسلات (120 سؤال)</option>
+                    <option value="food">🍔 أكلات ومشروبات (120 سؤال)</option>
+                    <option value="animals">🦁 حيوانات وطبيعة (120 سؤال)</option>
+                    <option value="objects">💡 أشياء وأماكن ومهن (120 سؤال)</option>
+                    <option value="gaming">🎮 خاص بمحازمي والجيمنج (120 سؤال)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Player Names for Party / Stream Mode -->
+              <div id="party-players-box" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <input id="p1-name" type="text" value="فريق فهدي 👑" placeholder="اسم اللاعب 1"
+                       class="px-3 py-2 rounded-xl bg-zinc-900/90 border border-gold/25 text-xs font-bold text-white focus:outline-none focus:border-gold-bright" />
+                <input id="p2-name" type="text" value="شات Kick 🔥" placeholder="اسم اللاعب 2"
+                       class="px-3 py-2 rounded-xl bg-zinc-900/90 border border-gold/25 text-xs font-bold text-white focus:outline-none focus:border-gold-bright" />
+                <input id="p3-name" type="text" value="" placeholder="+ لاعب 3 (اختياري)"
+                       class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs font-bold text-zinc-300 focus:outline-none focus:border-gold-bright" />
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <button onclick="startRebusGame()" class="gold-btn flex-1 sm:flex-initial sm:min-w-[240px] py-3.5 px-8 rounded-full text-base flex items-center justify-center gap-2.5 cursor-pointer">
+                  <span>العب الآن</span>
+                  <span>←</span>
+                </button>
+                <button onclick="openRulesModal()" class="px-4 py-3 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-gold/30 text-xs font-extrabold text-gold-bright transition cursor-pointer">
+                  طريقة اللعب
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVE GAME ARENA (Hidden until Play Now is clicked) -->
+        <div id="rebus-arena" class="hidden hud-card hud-corners p-5 sm:p-8 space-y-6">
+          <span class="c-tr"></span><span class="c-tl"></span><span class="c-br"></span><span class="c-bl"></span>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gold/20 pb-4">
+            <div class="flex items-center gap-3">
+              <span id="arena-q-counter" class="px-3.5 py-1.5 rounded-xl bg-gold/15 border border-gold/45 font-orbitron text-xs sm:text-sm font-black text-gold-bright">
+                Q 01 / 20
+              </span>
+              <span id="arena-q-cat" class="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-bold text-zinc-300">
+                دول ومدن
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <div class="px-3.5 py-1.5 rounded-xl bg-zinc-950 border border-gold/30 flex items-center gap-2">
+                <span class="text-xs text-zinc-400">⏱</span>
+                <span id="arena-timer" class="font-orbitron text-sm font-black text-gold-bright">20s</span>
+              </div>
+              <button id="sound-toggle-btn" onclick="toggleGameSound()" title="تشغيل/كتم الصوت"
+                      class="w-9 h-9 rounded-xl bg-zinc-900 border border-gold/30 text-gold-bright text-sm flex items-center justify-center hover:border-gold-bright transition cursor-pointer">
+                🔊
+              </button>
+              <button onclick="exitRebusToLobby()"
+                      class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-red-950/60 border border-zinc-700 hover:border-red-500/50 text-xs font-bold text-zinc-300 hover:text-red-300 transition cursor-pointer">
+                إنهاء الجولة
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-2 rounded-full bg-zinc-950 border border-gold/20 overflow-hidden">
+            <div id="arena-progress-bar" class="h-full bg-gradient-to-l from-gold-bright via-gold to-gold-deep transition-all duration-500" style="width: 5%;"></div>
+          </div>
+
+          <div id="arena-scoreboard" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+          <div class="flex flex-col items-center justify-center py-4 space-y-4">
+            <div class="relative w-full max-w-2xl rounded-[32px] bg-zinc-950 border-[5px] border-zinc-800/90 shadow-[0_24px_60px_rgba(0,0,0,0.95),0_0_35px_rgba(212,175,55,0.18)] p-4 sm:p-6">
+              <div class="w-full min-h-[190px] sm:min-h-[230px] rounded-[22px] bg-gradient-to-br from-[#16140f] via-[#0a0a0c] to-[#17130b] border border-gold/35 flex flex-col items-center justify-center p-6 relative overflow-hidden">
+                <span class="absolute top-3 right-4 font-orbitron text-[10px] tracking-widest text-gold/55">FHDY REBUS // DECODE</span>
+                <div id="arena-rebus-display" class="flex flex-wrap items-center justify-center gap-4 sm:gap-7 my-2"></div>
+                <div id="arena-hint-box" class="hidden mt-3 px-4 py-1.5 rounded-full bg-gold/15 border border-gold/40 text-xs sm:text-sm font-bold text-gold-bright">
+                  💡 تلميح: <span id="arena-hint-text"></span>
+                </div>
+              </div>
+            </div>
+
+            <div id="arena-answer-banner" class="hidden w-full max-w-2xl p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/50 text-center space-y-1">
+              <div class="text-xs font-bold text-emerald-300">الإجابة الصحيحة هي:</div>
+              <div id="arena-answer-text" class="text-2xl sm:text-3xl font-black text-white"></div>
+            </div>
+          </div>
+
+          <!-- Controls Area: Party Mode -->
+          <div id="arena-party-controls" class="space-y-4 border-t border-gold/15 pt-5">
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button onclick="revealHint()" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-gold/35 text-xs sm:text-sm font-bold text-gold-bright transition cursor-pointer">
+                💡 إظهار تلميح
+              </button>
+              <button onclick="revealAnswerParty()" class="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/40 text-xs sm:text-sm font-extrabold text-emerald-300 transition cursor-pointer">
+                👁 كشف الإجابة
+              </button>
+              <button onclick="nextRebusQuestion(null)" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs sm:text-sm font-bold text-zinc-300 transition cursor-pointer">
+                تخطي السؤال ⏭
+              </button>
+            </div>
+
+            <div class="text-center text-xs font-bold text-zinc-400">من أجاب أولاً بشكل صحيح؟ اضغط لمنحه +1 نقطة والانتقال للسؤال التالي:</div>
+            <div id="award-buttons-container" class="flex flex-wrap items-center justify-center gap-3"></div>
+          </div>
+
+          <!-- Solo Mode Controls -->
+          <div id="arena-solo-controls" class="hidden space-y-4 border-t border-gold/15 pt-5 max-w-xl mx-auto">
+            <form onsubmit="submitSoloGuess(event)" class="flex flex-col sm:flex-row gap-2.5">
+              <input id="solo-guess-input" type="text" autocomplete="off" placeholder="اكتب تخمينك هنا..."
+                     class="flex-1 px-4 py-3.5 rounded-xl bg-zinc-950 border border-gold/40 text-sm sm:text-base font-bold text-white focus:outline-none focus:border-gold-bright" />
+              <button type="submit" class="gold-btn px-7 py-3.5 rounded-xl text-sm sm:text-base shrink-0 cursor-pointer">
+                تأكيد الإجابة ✓
+              </button>
+            </form>
+            <div class="flex items-center justify-center gap-3">
+              <button type="button" onclick="revealHint()" class="px-4 py-2 rounded-xl bg-zinc-900 border border-gold/30 text-xs font-bold text-gold-bright hover:bg-zinc-800 transition cursor-pointer">
+                💡 تلميح
+              </button>
+              <button type="button" onclick="skipSoloQuestion()" class="px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-bold text-zinc-400 hover:text-white transition cursor-pointer">
+                لا أعرف / السؤال التالي ⏭
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROUND SUMMARY PODIUM -->
+        <div id="rebus-summary" class="hidden hud-card hud-corners p-6 sm:p-10 text-center space-y-6">
+          <span class="c-tr"></span><span class="c-tl"></span><span class="c-br"></span><span class="c-bl"></span>
+          <div class="w-20 h-20 mx-auto rounded-full bg-gold/15 border-2 border-gold-bright flex items-center justify-center text-4xl shadow-[0_0_30px_rgba(247,222,139,0.4)]">
+            🏆
+          </div>
+          <div class="space-y-1">
+            <span class="font-orbitron text-xs tracking-widest text-gold-bright">ROUND COMPLETE // 20 QUESTIONS</span>
+            <h3 id="summary-winner-title" class="text-2xl sm:text-4xl font-black text-white">انتهت الجولة!</h3>
+            <p id="summary-subtitle" class="text-sm text-zinc-400">نتائج الجولة النهائية</p>
+          </div>
+
+          <div id="summary-scores-list" class="max-w-lg mx-auto space-y-2.5 text-right"></div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button onclick="startRebusGame()" class="gold-btn px-8 py-3.5 rounded-full text-sm sm:text-base cursor-pointer">
+              جولة جديدة (20 سؤال جديد) 🔄
+            </button>
+            <button onclick="exitRebusToLobby()" class="px-6 py-3.5 rounded-full bg-zinc-900 border border-gold/30 text-xs sm:text-sm font-bold text-zinc-200 hover:border-gold-bright transition cursor-pointer">
+              تغيير الإعدادات
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gold/15 bg-black/85 mt-14 py-6">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
+        <div class="font-orbitron font-bold text-gold-bright tracking-wider" dir="ltr">
+          فهدي ▪ ALFHDYQ8 © 2026
+        </div>
+        <div class="text-zinc-500">جميع الحقوق محفوظة</div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. Scroll Progress, Cursor Spotlight & Active Rail
+    // ==========================================
+    window.addEventListener('mousemove', (e) => {
+      document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+      document.documentElement.style.setProperty('--my', e.clientY + 'px');
+    });
+
+    // Click Spark Motion Graphics Effect
+    window.addEventListener('click', (e) => {
+      const ring = document.createElement('div');
+      ring.className = 'click-ring-pulse';
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+      document.body.appendChild(ring);
+      setTimeout(() => ring.remove(), 620);
+
+      for (let i = 0; i < 6; i++) {
+        const spark = document.createElement('div');
+        spark.className = 'click-spark-particle';
+        spark.style.left = e.clientX + 'px';
+        spark.style.top = e.clientY + 'px';
+        const angle = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.4;
+        const dist = 24 + Math.random() * 26;
+        spark.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+        spark.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 680);
+      }
+    });
+
+    const sectionIds = ['hero', 'stream', 'socials', 'community', 'support', 'archive', 'rebus-game'];
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+
+      const progressEl = document.getElementById('scroll-progress');
+      if (progressEl) progressEl.style.width = pct + '%';
+
+      const backTopBtn = document.getElementById('back-to-top');
+      const topRing = document.getElementById('top-ring-progress');
+      if (backTopBtn && topRing) {
+        if (scrollTop > 320) {
+          backTopBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+        } else {
+          backTopBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+        }
+        topRing.style.strokeDashoffset = 125.6 - (pct / 100) * 125.6;
+      }
+
+      let currentSec = 'hero';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && scrollTop >= el.offsetTop - 240) {
+          currentSec = id;
+        }
+      }
+      document.querySelectorAll('.rail-link').forEach((link) => {
+        if (link.dataset.section === currentSec) {
+          link.classList.add('active');
+        } else {
+          link.classList.remove('active');
+        }
+      });
+    }, { passive: true });
+
+    // ==========================================
+    // 2. Toast & Clipboard Utilities
+    // ==========================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyInvite() {
+      fallbackCopyText('https://discord.com/invite/fhdy');
+      const btn = document.getElementById('copy-btn');
+      if (btn) {
+        btn.textContent = 'تم النسخ ✓';
+        setTimeout(() => { btn.textContent = 'نسخ الرابط'; }, 2000);
+      }
+      showToast('تم نسخ رابط سيرفر الديسكورد!');
+    }
+
+    function copyStreamUrl() {
+      fallbackCopyText('https://kick.com/alfhdyq8');
+      showToast('تم نسخ رابط البث المباشر على Kick!');
+    }
+
+    function previewBadge(label) {
+      const hint = document.getElementById('badge-tier-hint');
+      if (hint) {
+        hint.textContent = label;
+        hint.classList.add('text-gold-bright');
+      }
+      showToast(label);
+    }
+
+    // ==========================================
+    // 3. Theater Mode Toggle
+    // ==========================================
+    let isTheater = false;
+    function toggleTheaterMode() {
+      isTheater = !isTheater;
+      const playerCol = document.getElementById('player-col');
+      const chatCol = document.getElementById('chat-col');
+      const label = document.getElementById('theater-label');
+      if (!playerCol || !chatCol || !label) return;
+
+      if (isTheater) {
+        playerCol.classList.remove('lg:col-span-8');
+        playerCol.classList.add('lg:col-span-12');
+        chatCol.classList.remove('lg:col-span-4');
+        chatCol.classList.add('lg:col-span-12', 'min-h-[380px]');
+        label.textContent = 'الوضع العادي';
+        showToast('تم تفعيل وضع المسرح السينمائي');
+      } else {
+        playerCol.classList.remove('lg:col-span-12');
+        playerCol.classList.add('lg:col-span-8');
+        chatCol.classList.remove('lg:col-span-12', 'min-h-[380px]');
+        chatCol.classList.add('lg:col-span-4');
+        label.textContent = 'وضع المسرح';
+      }
+    }
+
+    // ==========================================
+    // 4. Stats & Road to 50,000 Followers
+    // ==========================================
+    const DEFAULT_STATS = {
+      followers: 38450,
+      viewers: 1240,
+      totalViews: 248950
+    };
+
+    function getStoredStats() {
+      try {
+        const raw = localStorage.getItem('fhdy_hud_stats_v3');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...DEFAULT_STATS, ...parsed };
+        }
+      } catch (e) {}
+      return { ...DEFAULT_STATS };
+    }
+
+    function animateCounter(el, targetValue) {
+      if (!el) return;
+      const startValue = parseInt(el.textContent.replace(/,/g, ''), 10) || 0;
+      const duration = 750;
+      const startTime = performance.now();
+      function tick(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const current = Math.round(startValue + (targetValue - startValue) * eased);
+        el.textContent = current.toLocaleString('en-US');
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function renderStats(stats) {
+      const target = 50000;
+      const followers = Math.max(0, Number(stats.followers) || 0);
+      const viewers = Math.max(0, Number(stats.viewers) || 0);
+      const totalViews = Math.max(0, Number(stats.totalViews) || 0);
+
+      animateCounter(document.getElementById('stat-viewers'), viewers);
+      animateCounter(document.getElementById('stat-total-views'), totalViews);
+      animateCounter(document.getElementById('stat-followers'), followers);
+
+      const pct = Math.min(100, (followers / target) * 100);
+      const pctEl = document.getElementById('stat-followers-pct');
+      const barEl = document.getElementById('bar-followers');
+      const remEl = document.getElementById('stat-remaining');
+
+      if (pctEl) pctEl.textContent = pct.toFixed(1) + '%';
+      if (barEl) barEl.style.width = pct + '%';
+
+      if (remEl) {
+        const remaining = Math.max(0, target - followers);
+        remEl.textContent = remaining === 0
+          ? '🎉 مبروك! تم تحقيق هدف الـ 50,000 متابع!'
+          : `فاضل ${remaining.toLocaleString('en-US')} متابع ونوصل 50,000! 🔥`;
+      }
+    }
+
+    function openStatsModal() {
+      const stats = getStoredStats();
+      document.getElementById('input-followers').value = stats.followers;
+      document.getElementById('input-viewers').value = stats.viewers;
+      document.getElementById('input-total-views').value = stats.totalViews;
+      const modal = document.getElementById('stats-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStatsModal() {
+      const modal = document.getElementById('stats-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveStatsFromModal() {
+      const updated = {
+        followers: Number(document.getElementById('input-followers').value) || 0,
+        viewers: Number(document.getElementById('input-viewers').value) || 0,
+        totalViews: Number(document.getElementById('input-total-views').value) || 0
+      };
+      try {
+        localStorage.setItem('fhdy_hud_stats_v3', JSON.stringify(updated));
+      } catch (e) {}
+      renderStats(updated);
+      closeStatsModal();
+      showToast('تم تحديث الأرقام والهدف بنجاح!');
+    }
+
+    // ==========================================
+    // 5. Archive Section (6 Clips & 3 VODs with Built-in Custom HUD SVG Art)
+    // ==========================================
+    function createArchiveArtSVG(badge, mainLabel, subLabel, variant = 0) {
+      const accents = ['#f7de8b', '#d4af37', '#34d399', '#fbbf24'];
+      const accent = accents[variant % accents.length];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+        <defs>
+          <linearGradient id="bg${variant}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#17140e"/>
+            <stop offset="55%" stop-color="#09090b"/>
+            <stop offset="100%" stop-color="#1b160c"/>
+          </linearGradient>
+          <radialGradient id="glow${variant}" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="${accent}" stop-opacity="0.26"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="640" height="360" fill="url(#bg${variant})"/>
+        <rect width="640" height="360" fill="url(#glow${variant})"/>
+        <g stroke="${accent}" stroke-opacity="0.16" stroke-width="1">
+          <line x1="0" y1="72" x2="640" y2="72"/>
+          <line x1="0" y1="180" x2="640" y2="180"/>
+          <line x1="0" y1="288" x2="640" y2="288"/>
+          <line x1="160" y1="0" x2="160" y2="360"/>
+          <line x1="320" y1="0" x2="320" y2="360"/>
+          <line x1="480" y1="0" x2="480" y2="360"/>
+        </g>
+        <path d="M24 44 L24 24 L44 24 M616 44 L616 24 L596 24 M24 316 L24 336 L44 336 M616 316 L616 336 L596 336" fill="none" stroke="${accent}" stroke-width="3" stroke-opacity="0.85"/>
+        <circle cx="320" cy="162" r="46" fill="rgba(0,0,0,0.65)" stroke="${accent}" stroke-width="2.5"/>
+        <polygon points="310,144 340,162 310,180" fill="${accent}"/>
+        <text x="320" y="74" text-anchor="middle" fill="${accent}" font-family="sans-serif" font-weight="900" font-size="16" letter-spacing="4">${badge}</text>
+        <text x="320" y="242" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="28">${mainLabel}</text>
+        <text x="320" y="274" text-anchor="middle" fill="#a1a1aa" font-family="sans-serif" font-weight="700" font-size="14">${subLabel}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    const FALLBACK_CLIPS = [
+      { id: 1, title: 'لقطة تكتيكية أسطورية — فهدي 🔥', views: '14.2K', thumb: createArchiveArtSVG('FHDY CLIP // #01', 'لقطة تكتيكية أسطورية', 'KICK.COM/ALFHDYQ8', 0), url: 'https://kick.com/alfhdyq8/clips' },
+      { id: 2, title: 'مواجهة نارية في الرول بلاي', views: '9.8K', thumb: createArchiveArtSVG('FHDY CLIP // #02', 'مواجهة نارية في الرول بلاي', 'KICK.COM/ALFHDYQ8', 1), url: 'https://kick.com/alfhdyq8/clips' },
+      { id: 3, title: 'ردة فعل الشات الأسطورية 😂', views: '11.5K', thumb: createArchiveArtSVG('FHDY CLIP // #03', 'ردة فعل الشات الأسطورية', 'KICK.COM/ALFHDYQ8', 2), url: 'https://kick.com/alfhdyq8/clips' },
+      { id: 4, title: 'كمين المحازم السري ⚡', views: '7.4K', thumb: createArchiveArtSVG('FHDY CLIP // #04', 'كمين المحازم السري', 'KICK.COM/ALFHDYQ8', 3), url: 'https://kick.com/alfhdyq8/clips' },
+      { id: 5, title: 'أسرع هروب في تاريخ السيرفر', views: '18.1K', thumb: createArchiveArtSVG('FHDY CLIP // #05', 'أسرع هروب في السيرفر', 'KICK.COM/ALFHDYQ8', 0), url: 'https://kick.com/alfhdyq8/clips' },
+      { id: 6, title: 'مقلب أبو نوف مع الشباب 🫡', views: '12.9K', thumb: createArchiveArtSVG('FHDY CLIP // #06', 'مقلب أبو نوف مع الشباب', 'KICK.COM/ALFHDYQ8', 1), url: 'https://kick.com/alfhdyq8/clips' }
+    ];
+
+    const FALLBACK_VODS = [
+      { title: 'بث السهرة — فعاليات وتحديات مع المحازم 🔥 | alfhdyQ8', date: 'منذ يومين', views: '24.6K', duration: '4h 18m', thumb: createArchiveArtSVG('VOD ARCHIVE // 01', 'بث السهرة مع المحازم', '4H 18M • FULL STREAM', 0), url: 'https://kick.com/alfhdyq8/videos' },
+      { title: 'رول بلاي ناري ومواجهات قوية في المدينة | FHDY', date: 'منذ 4 أيام', views: '19.3K', duration: '5h 02m', thumb: createArchiveArtSVG('VOD ARCHIVE // 02', 'رول بلاي ناري في المدينة', '5H 02M • FULL STREAM', 1), url: 'https://kick.com/alfhdyq8/videos' },
+      { title: 'سوالف البث وفتح باكجات وتحديات المتابعين | alfhdyQ8', date: 'منذ أسبوع', views: '31.1K', duration: '3h 45m', thumb: createArchiveArtSVG('VOD ARCHIVE // 03', 'سوالف البث وتحديات الشات', '3H 45M • FULL STREAM', 2), url: 'https://kick.com/alfhdyq8/videos' }
+    ];
+
+    function openArchiveModal(tag, title, meta, img, url) {
+      document.getElementById('archive-modal-tag').textContent = tag;
+      document.getElementById('archive-modal-title').textContent = title;
+      document.getElementById('archive-modal-meta').textContent = meta;
+      document.getElementById('archive-modal-img').src = img;
+      document.getElementById('archive-modal-link').href = url;
+      const modal = document.getElementById('archive-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeArchiveModal() {
+      const modal = document.getElementById('archive-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderArchive(clips, vods) {
+      const clipsGrid = document.getElementById('clips-grid');
+      const vodsList = document.getElementById('vods-list');
+      if (!clipsGrid || !vodsList) return;
+
+      clipsGrid.innerHTML = clips.slice(0, 6).map((c, idx) => {
+        const safeFallback = createArchiveArtSVG(`FHDY CLIP // #0${idx + 1}`, `لقطة مميزة #${idx + 1}`, 'KICK.COM/ALFHDYQ8', idx);
+        return `
+        <button type="button"
+                onclick="openArchiveModal('CLIP #${idx + 1} // KICK', '${c.title.replace(/'/g, '')}', '${c.views} مشاهدة • @alfhdyQ8', '${c.thumb}', '${c.url}')"
+                class="group relative aspect-video rounded-2xl overflow-hidden bg-zinc-950 border border-gold/20 hover:border-gold-bright transition text-right cursor-pointer">
+          <img src="${c.thumb}" alt="${c.title}" onerror="this.onerror=null;this.src='${safeFallback}'" class="w-full h-full object-cover opacity-90 group-hover:scale-105 group-hover:opacity-100 transition duration-300" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-transparent"></div>
+          <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/80 border border-gold/30 font-orbitron text-[10px] font-bold text-zinc-200">#${idx + 1}</span>
+          <span class="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-gold/90 text-black flex items-center justify-center text-xs font-black opacity-0 group-hover:opacity-100 transition">▶</span>
+          <div class="absolute bottom-2.5 right-2.5 left-2.5 flex items-end justify-between gap-2">
+            <span class="text-xs font-extrabold text-white line-clamp-1">${c.title}</span>
+            <div class="shrink-0 text-left">
+              <div class="font-orbitron text-[10px] font-bold text-gold-bright">@alfhdyQ8</div>
+              <div class="font-orbitron text-[10px] text-zinc-400">👁 ${c.views}</div>
+            </div>
+          </div>
+        </button>
+      `;}).join('');
+
+      vodsList.innerHTML = vods.slice(0, 3).map((v, idx) => {
+        const safeFallback = createArchiveArtSVG(`VOD ARCHIVE // 0${idx + 1}`, `بث سابق #${idx + 1}`, 'KICK.COM/ALFHDYQ8', idx);
+        return `
+        <button type="button"
+                onclick="openArchiveModal('VOD ARCHIVE // KICK', '${v.title.replace(/'/g, '')}', '${v.date} • ${v.views} مشاهدة • ${v.duration}', '${v.thumb}', '${v.url}')"
+                class="group w-full p-3 rounded-2xl bg-zinc-950/90 hover:bg-zinc-900 border border-gold/20 hover:border-gold-bright transition flex items-center justify-between gap-3.5 text-right cursor-pointer">
+          <div class="relative w-32 sm:w-36 aspect-video rounded-xl overflow-hidden bg-black border border-gold/20 shrink-0">
+            <img src="${v.thumb}" alt="${v.title}" onerror="this.onerror=null;this.src='${safeFallback}'" class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition duration-300" />
+            <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-gold-bright text-black font-orbitron text-[9px] font-black">VOD</span>
+            <span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/85 font-orbitron text-[10px] font-bold text-white" dir="ltr">${v.duration}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="text-xs sm:text-sm font-black text-white group-hover:text-gold-bright transition line-clamp-2 leading-snug">${v.title}</h4>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <span class="px-2 py-0.5 rounded-md bg-zinc-900 border border-gold/20 text-[10px] font-bold text-zinc-400">${v.date}</span>
+              <span class="px-2 py-0.5 rounded-md bg-zinc-900 border border-gold/20 font-orbitron text-[10px] font-bold text-gold-bright">👁 ${v.views}</span>
+            </div>
+          </div>
+          <span class="w-9 h-9 rounded-full border border-gold/30 flex items-center justify-center text-gold-bright group-hover:bg-gold-bright group-hover:text-black transition shrink-0">‹</span>
+        </button>
+      `;}).join('');
+    }
+
+    async function syncLiveKickData() {
+      const current = getStoredStats();
+      renderStats(current);
+      let activeClips = [...FALLBACK_CLIPS];
+      let activeVods = [...FALLBACK_VODS];
+      renderArchive(activeClips, activeVods);
+
+      try {
+        const res = await fetch('https://kick.com/api/v2/channels/alfhdyq8');
+        if (res.ok) {
+          const data = await res.json();
+          const updated = { ...current };
+          if (typeof data.followers_count === 'number' && data.followers_count > 0) {
+            updated.followers = data.followers_count;
+          }
+          if (data.livestream && typeof data.livestream.viewer_count === 'number') {
+            updated.viewers = data.livestream.viewer_count;
+            const statusEl = document.getElementById('live-status-text');
+            if (statusEl) statusEl.textContent = 'LIVE NOW // KICK';
+          }
+          if (Array.isArray(data.previous_livestreams) && data.previous_livestreams.length > 0) {
+            activeVods = data.previous_livestreams.slice(0, 3).map((v, i) => ({
+              title: v.session_title || `بث سابق #${i + 1} | alfhdyQ8`,
+              date: 'بث مسجل',
+              views: (v.views || 0).toLocaleString('en-US'),
+              duration: v.duration ? `${Math.floor(v.duration / 3600000)}h ${Math.floor((v.duration % 3600000) / 60000)}m` : 'VOD',
+              thumb: (v.thumbnail && v.thumbnail.src) ? v.thumbnail.src : FALLBACK_VODS[i % FALLBACK_VODS.length].thumb,
+              url: `https://kick.com/alfhdyq8/videos/${v.video ? v.video.uuid : ''}`
+            }));
+            renderArchive(activeClips, activeVods);
+          }
+          try {
+            localStorage.setItem('fhdy_hud_stats_v3', JSON.stringify(updated));
+          } catch (e) {}
+          renderStats(updated);
+        }
+      } catch (e) {}
+
+      try {
+        const clipsRes = await fetch('https://kick.com/api/v2/channels/alfhdyq8/clips');
+        if (clipsRes.ok) {
+          const clipsData = await clipsRes.json();
+          const list = Array.isArray(clipsData.clips) ? clipsData.clips : [];
+          if (list.length > 0) {
+            activeClips = list.slice(0, 6).map((c, i) => ({
+              id: i + 1,
+              title: c.title || `لقطة مميزة #${i + 1}`,
+              views: (c.views || 0).toLocaleString('en-US'),
+              thumb: c.thumbnail_url || FALLBACK_CLIPS[i % FALLBACK_CLIPS.length].thumb,
+              url: c.clip_url || 'https://kick.com/alfhdyq8/clips'
+            }));
+            renderArchive(activeClips, activeVods);
+          }
+        }
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // 6. "خمن الصور" Rebus Game Engine (720 Unique Non-Repeating Questions)
+    // ==========================================
+    const BASE_REBUS_BANK = [
+      // --- دول ومدن (countries: 18) ---
+      { id: 1, cat: 'countries', items: [{ type: 'emoji', val: '🐻' }, { type: 'letter', val: 'ي' }], answer: 'دبي', aliases: ['دبي', 'مدينه دبي'], hint: 'دب + حرف الياء (إمارة شهيرة)' },
+      { id: 2, cat: 'countries', items: [{ type: 'emoji', val: '🐘' }, { type: 'emoji', val: '📌' }], answer: 'فلبين', aliases: ['فلبين', 'الفلبين'], hint: 'فيل + بين (دولة آسيوية)' },
+      { id: 3, cat: 'countries', items: [{ type: 'letter', val: 'ع' }, { type: 'emoji', val: '👨' }], answer: 'عمان', aliases: ['عمان', 'سلطنة عمان'], hint: 'حرف العين + مان (دولة خليجية)' },
+      { id: 4, cat: 'countries', items: [{ type: 'emoji', val: '🌊' }, { type: 'letter', val: 'ين' }], answer: 'البحرين', aliases: ['بحرين', 'البحرين'], hint: 'بحر + ين (مملكة خليجية)' },
+      { id: 5, cat: 'countries', items: [{ type: 'emoji', val: '🐈' }, { type: 'letter', val: 'ر' }], answer: 'قطر', aliases: ['قطر', 'دولة قطر'], hint: 'قط + حرف الراء' },
+      { id: 6, cat: 'countries', items: [{ type: 'letter', val: 'ك' }, { type: 'emoji', val: '🕸️' }, { type: 'letter', val: 'ت' }], answer: 'الكويت', aliases: ['كويت', 'الكويت'], hint: 'ك + ويب + ت (دولة خليجية)' },
+      { id: 7, cat: 'countries', items: [{ type: 'letter', val: 'م' }, { type: 'emoji', val: '🦅' }], answer: 'مصر', aliases: ['مصر', 'ام الدنيا'], hint: 'أم الدنيا وشعارها النسر' },
+      { id: 8, cat: 'countries', items: [{ type: 'emoji', val: '🗼' }, { type: 'emoji', val: '🥐' }], answer: 'فرنسا', aliases: ['فرنسا', 'باريس'], hint: 'برج إيفل والكرواسون' },
+      { id: 9, cat: 'countries', items: [{ type: 'emoji', val: '🍕' }, { type: 'emoji', val: '🏟️' }], answer: 'إيطاليا', aliases: ['ايطاليا', 'إيطاليا', 'روما'], hint: 'موطن البيتزا والكولوسيوم' },
+      { id: 10, cat: 'countries', items: [{ type: 'emoji', val: '🍣' }, { type: 'emoji', val: '🗻' }], answer: 'اليابان', aliases: ['يابان', 'اليابان', 'طوكيو'], hint: 'السوشي وجبل فوجي' },
+      { id: 11, cat: 'countries', items: [{ type: 'emoji', val: '🐼' }, { type: 'emoji', val: '🎋' }], answer: 'الصين', aliases: ['صين', 'الصين'], hint: 'موطن الباندا والخيزران' },
+      { id: 12, cat: 'countries', items: [{ type: 'emoji', val: '🦘' }, { type: 'emoji', val: '🪃' }], answer: 'أستراليا', aliases: ['استراليا', 'أستراليا'], hint: 'قارة الكنغر' },
+      { id: 13, cat: 'countries', items: [{ type: 'emoji', val: '🗽' }, { type: 'emoji', val: '🍎' }], answer: 'نيويورك', aliases: ['نيويورك', 'امريكا'], hint: 'تمثال الحرية والتفاحة الكبيرة' },
+      { id: 14, cat: 'countries', items: [{ type: 'emoji', val: '🕰️' }, { type: 'emoji', val: '🎡' }], answer: 'لندن', aliases: ['لندن', 'بريطانيا'], hint: 'ساعة بيغ بن وعجلة عين المدينة' },
+      { id: 15, cat: 'countries', items: [{ type: 'emoji', val: '⚽' }, { type: 'emoji', val: '💃' }], answer: 'البرازيل', aliases: ['برازيل', 'البرازيل'], hint: 'بلد السامبا وكرة القدم' },
+      { id: 16, cat: 'countries', items: [{ type: 'emoji', val: '🍁' }, { type: 'emoji', val: '🏒' }], answer: 'كندا', aliases: ['كندا'], hint: 'علمها ورقة القيقب' },
+      { id: 17, cat: 'countries', items: [{ type: 'emoji', val: '🕋' }, { type: 'emoji', val: '🇸🇦' }], answer: 'مكة المكرمة', aliases: ['مكه', 'مكة', 'مكة المكرمة', 'مكه المكرمه'], hint: 'أقدس بقاع الأرض' },
+      { id: 18, cat: 'countries', items: [{ type: 'emoji', val: '🐂' }, { type: 'emoji', val: '💃' }], answer: 'إسبانيا', aliases: ['اسبانيا', 'إسبانيا', 'مدريد'], hint: 'مصارعة الثيران والفلامنكو' },
+
+      // --- أفلام وأنمي ومسلسلات (movies: 22) ---
+      { id: 19, cat: 'movies', items: [{ type: 'emoji', val: '🦇' }, { type: 'emoji', val: '👨' }], answer: 'باتمان', aliases: ['باتمان', 'الرجل الوطواط'], hint: 'خفاش + رجل' },
+      { id: 20, cat: 'movies', items: [{ type: 'emoji', val: '🕷️' }, { type: 'emoji', val: '👨' }], answer: 'سبايدرمان', aliases: ['سبايدرمان', 'الرجل العنكبوت'], hint: 'عنكبوت + رجل' },
+      { id: 21, cat: 'movies', items: [{ type: 'emoji', val: '🦾' }, { type: 'emoji', val: '👨' }], answer: 'آيرون مان', aliases: ['ايرون مان', 'آيرون مان', 'الرجل الحديدي'], hint: 'حديد + رجل' },
+      { id: 22, cat: 'movies', items: [{ type: 'emoji', val: '🐜' }, { type: 'emoji', val: '👨' }], answer: 'آنت مان', aliases: ['انت مان', 'آنت مان', 'الرجل النملة'], hint: 'نملة + رجل' },
+      { id: 23, cat: 'movies', items: [{ type: 'emoji', val: '🦁' }, { type: 'emoji', val: '👑' }], answer: 'الأسد الملك', aliases: ['الاسد الملك', 'الأسد الملك', 'سيمبا'], hint: 'فيلم ديزني الشهير (سيمبا)' },
+      { id: 24, cat: 'movies', items: [{ type: 'emoji', val: '❄️' }, { type: 'emoji', val: '👸' }], answer: 'ملكة الثلج', aliases: ['ملكة الثلج', 'فروزن', 'السا'], hint: 'فيلم ديزني (فروزن / إلسا)' },
+      { id: 25, cat: 'movies', items: [{ type: 'emoji', val: '💍' }, { type: 'emoji', val: '👑' }], answer: 'سيد الخواتم', aliases: ['سيد الخواتم', 'لورد اوف ذا رينجز'], hint: 'سلسلة أفلام خيالية شهيرة' },
+      { id: 26, cat: 'movies', items: [{ type: 'emoji', val: '🏴‍☠️' }, { type: 'emoji', val: '👒' }], answer: 'ون بيس', aliases: ['ون بيس', 'لوفي'], hint: 'أنمي قراصنة قبعة القش' },
+      { id: 27, cat: 'movies', items: [{ type: 'emoji', val: '🦊' }, { type: 'emoji', val: '🍥' }], answer: 'ناروتو', aliases: ['ناروتو'], hint: 'نينجا الكيوبي ذو التسعة ذيول' },
+      { id: 28, cat: 'movies', items: [{ type: 'emoji', val: '🐉' }, { type: 'emoji', val: '🔮' }], answer: 'دراغون بول', aliases: ['دراغون بول', 'دراجون بول', 'غوكو'], hint: 'كرات التنين السبع' },
+      { id: 29, cat: 'movies', items: [{ type: 'emoji', val: '⚔️' }, { type: 'emoji', val: '🧱' }], answer: 'هجوم العمالقة', aliases: ['هجوم العمالقة', 'هجوم العمالقه'], hint: 'أسوار تحمي البشر من العمالقة' },
+      { id: 30, cat: 'movies', items: [{ type: 'emoji', val: '📓' }, { type: 'emoji', val: '💀' }], answer: 'مذكرة الموت', aliases: ['مذكرة الموت', 'مذكره الموت', 'ديث نوت'], hint: 'أنمي ديث نوت' },
+      { id: 31, cat: 'movies', items: [{ type: 'emoji', val: '⚡' }, { type: 'emoji', val: '👓' }], answer: 'هاري بوتر', aliases: ['هاري بوتر'], hint: 'ساحر بنظارة وعلامة برق على جبينه' },
+      { id: 32, cat: 'movies', items: [{ type: 'emoji', val: '🚢' }, { type: 'emoji', val: '🧊' }], answer: 'تايتنك', aliases: ['تايتنك', 'تيتانيك'], hint: 'سفينة اصطدمت بجبل جليدي' },
+      { id: 33, cat: 'movies', items: [{ type: 'emoji', val: '🃏' }, { type: 'emoji', val: '🤡' }], answer: 'الجوكر', aliases: ['جوكر', 'الجوكر'], hint: 'عدو باتمان اللدود' },
+      { id: 34, cat: 'movies', items: [{ type: 'emoji', val: '🏠' }, { type: 'emoji', val: '😱' }], answer: 'وحدي في المنزل', aliases: ['وحدي في المنزل', 'هوم الون'], hint: 'فيلم كوميدي شهير (Home Alone)' },
+      { id: 35, cat: 'movies', items: [{ type: 'emoji', val: '🧸' }, { type: 'emoji', val: '📖' }], answer: 'حكاية لعبة', aliases: ['حكاية لعبة', 'حكايه لعبه', 'توي ستوري'], hint: 'وودي وباز يطير' },
+      { id: 36, cat: 'movies', items: [{ type: 'emoji', val: '🐀' }, { type: 'emoji', val: '👨‍🍳' }], answer: 'الفأر الطباخ', aliases: ['الفأر الطباخ', 'الفار الطباخ', 'راتاتوي'], hint: 'فيلم ديزني في باريس' },
+      { id: 37, cat: 'movies', items: [{ type: 'emoji', val: '🐠' }, { type: 'emoji', val: '🔍' }], answer: 'البحث عن نيمو', aliases: ['البحث عن نيمو', 'نيمو'], hint: 'سمكة صغيرة ضائعة في المحيط' },
+      { id: 38, cat: 'movies', items: [{ type: 'emoji', val: '🦖' }, { type: 'emoji', val: '🏞️' }], answer: 'الحديقة الجوراسية', aliases: ['الحديقة الجوراسية', 'جوراسيك بارك'], hint: 'حديقة مليئة بالديناصورات' },
+      { id: 39, cat: 'movies', items: [{ type: 'emoji', val: '👻' }, { type: 'emoji', val: '🚫' }], answer: 'صائدو الأشباح', aliases: ['صائدو الاشباح', 'صائدو الأشباح'], hint: 'فريق يطارد الأشباح' },
+      { id: 40, cat: 'movies', items: [{ type: 'emoji', val: '🏴‍☠️' }, { type: 'emoji', val: '🧭' }], answer: 'قراصنة الكاريبي', aliases: ['قراصنة الكاريبي', 'جاك سبارو'], hint: 'الكابتن جاك سبارو' },
+
+      // --- أكلات ومشروبات (food: 15) ---
+      { id: 41, cat: 'food', items: [{ type: 'emoji', val: '🍚' }, { type: 'emoji', val: '🍗' }], answer: 'كبسة', aliases: ['كبسة', 'كبسه', 'مجبوس', 'مندي'], hint: 'أشهر أكلة خليجية بالأرز والدجاج' },
+      { id: 42, cat: 'food', items: [{ type: 'emoji', val: '🐕' }, { type: 'emoji', val: '🔥' }], answer: 'هوت دوج', aliases: ['هوت دوج', 'نقانق'], hint: 'حار + كلب بالإنجليزية' },
+      { id: 43, cat: 'food', items: [{ type: 'emoji', val: '🐝' }, { type: 'emoji', val: '🍯' }], answer: 'عسل نحل', aliases: ['عسل', 'عسل نحل'], hint: 'يصنعه النحل' },
+      { id: 44, cat: 'food', items: [{ type: 'emoji', val: '☕' }, { type: 'emoji', val: '🌴' }], answer: 'قهوة وتمر', aliases: ['قهوة وتمر', 'قهوه وتمر', 'تمر وقهوة'], hint: 'الضيافة العربية الأصيلة' },
+      { id: 45, cat: 'food', items: [{ type: 'emoji', val: '🍋' }, { type: 'emoji', val: '🌿' }], answer: 'ليمون بالنعناع', aliases: ['ليمون بالنعناع', 'ليمون نعناع'], hint: 'مشروب صيفي منعش' },
+      { id: 46, cat: 'food', items: [{ type: 'emoji', val: '🍓' }, { type: 'emoji', val: '🥛' }], answer: 'ميلك شيك فراولة', aliases: ['ميلك شيك فراولة', 'عصير فراولة', 'حليب فراولة'], hint: 'فراولة + حليب' },
+      { id: 47, cat: 'food', items: [{ type: 'emoji', val: '🥩' }, { type: 'emoji', val: '🌯' }], answer: 'شاورما', aliases: ['شاورما', 'شاورما لحم'], hint: 'ساندوتش عربي محبوب' },
+      { id: 48, cat: 'food', items: [{ type: 'emoji', val: '🍞' }, { type: 'emoji', val: '🧆' }], answer: 'فلافل', aliases: ['فلافل', 'طعمية', 'طعميه'], hint: 'أقراص مقلية بالحمص والفول' },
+      { id: 49, cat: 'food', items: [{ type: 'emoji', val: '🍫' }, { type: 'emoji', val: '🍪' }], answer: 'كوكيز بالشوكولاتة', aliases: ['كوكيز', 'كوكيز بالشوكولاتة'], hint: 'بسكويت بقطع الشوكولاتة' },
+      { id: 50, cat: 'food', items: [{ type: 'emoji', val: '🐟' }, { type: 'emoji', val: '🍚' }], answer: 'مطبق سمك', aliases: ['مطبق سمك', 'صيادية', 'صياديه', 'سمك ورز'], hint: 'أرز مع السمك' },
+      { id: 51, cat: 'food', items: [{ type: 'emoji', val: '🧀' }, { type: 'emoji', val: '🥐' }], answer: 'كرواسون جبن', aliases: ['كرواسون جبن', 'كرواسون'], hint: 'مخبوز فرنسي محشو بالجبن' },
+      { id: 52, cat: 'food', items: [{ type: 'emoji', val: '🍉' }, { type: 'emoji', val: '☀️' }], answer: 'بطيخ صيفي', aliases: ['بطيخ', 'رقي', 'حبحب', 'بطيخ صيفي'], hint: 'فاكهة الصيف الحمراء' },
+      { id: 53, cat: 'food', items: [{ type: 'emoji', val: '🥔' }, { type: 'emoji', val: '🍟' }], answer: 'بطاطس مقلية', aliases: ['بطاطس', 'بطاطس مقلية', 'بطاط'], hint: 'تؤكل مع البرجر' },
+      { id: 54, cat: 'food', items: [{ type: 'emoji', val: '🍳' }, { type: 'emoji', val: '🥓' }], answer: 'فطور صباحي', aliases: ['فطور', 'فطور صباحي', 'بيض'], hint: 'وجبة الصباح' },
+      { id: 55, cat: 'food', items: [{ type: 'emoji', val: '🍎' }, { type: 'emoji', val: '🥧' }], answer: 'فطيرة تفاح', aliases: ['فطيرة تفاح', 'فطيره تفاح'], hint: 'حلى التفاح المخبوز' },
+
+      // --- حيوانات وطبيعة (animals: 15) ---
+      { id: 56, cat: 'animals', items: [{ type: 'emoji', val: '🦁' }, { type: 'emoji', val: '🌊' }], answer: 'أسد البحر', aliases: ['اسد البحر', 'أسد البحر'], hint: 'أسد + بحر' },
+      { id: 57, cat: 'animals', items: [{ type: 'emoji', val: '🐎' }, { type: 'emoji', val: '🌊' }], answer: 'فرس البحر', aliases: ['فرس البحر', 'حصان البحر'], hint: 'حصان يعيش في البحر' },
+      { id: 58, cat: 'animals', items: [{ type: 'emoji', val: '⭐' }, { type: 'emoji', val: '🌊' }], answer: 'نجم البحر', aliases: ['نجم البحر'], hint: 'كائن بحري خماسي الشكل' },
+      { id: 59, cat: 'animals', items: [{ type: 'emoji', val: '☀️' }, { type: 'emoji', val: '🌸' }], answer: 'عباد الشمس', aliases: ['عباد الشمس', 'دوار الشمس'], hint: 'زهرة تتبع الشمس' },
+      { id: 60, cat: 'animals', items: [{ type: 'emoji', val: '🌧️' }, { type: 'emoji', val: '🌈' }], answer: 'قوس قزح', aliases: ['قوس قزح', 'قوس المطر'], hint: 'ألوان تظهر في السماء بعد المطر' },
+      { id: 61, cat: 'animals', items: [{ type: 'emoji', val: '❄️' }, { type: 'emoji', val: '👨' }], answer: 'رجل الثلج', aliases: ['رجل الثلج'], hint: 'يصنعه الأطفال من الثلج' },
+      { id: 62, cat: 'animals', items: [{ type: 'emoji', val: '🐪' }, { type: 'emoji', val: '🏜️' }], answer: 'سفينة الصحراء', aliases: ['سفينة الصحراء', 'الجمل', 'جمل'], hint: 'لقب الجمل في الصحراء' },
+      { id: 63, cat: 'animals', items: [{ type: 'emoji', val: '🦈' }, { type: 'emoji', val: '⚪' }], answer: 'القرش الأبيض', aliases: ['القرش الابيض', 'القرش الأبيض', 'سمك القرش'], hint: 'أخطر مفترس في المحيط' },
+      { id: 64, cat: 'animals', items: [{ type: 'emoji', val: '🐧' }, { type: 'emoji', val: '🧊' }], answer: 'البطريق', aliases: ['بطريق', 'البطريق'], hint: 'طائر لا يطير يعيش في القطب' },
+      { id: 65, cat: 'animals', items: [{ type: 'emoji', val: '🦉' }, { type: 'emoji', val: '🌙' }], answer: 'بومة الليل', aliases: ['بومة', 'بومه', 'بومة الليل'], hint: 'طائر ينشط ليلاً' },
+      { id: 66, cat: 'animals', items: [{ type: 'emoji', val: '🌋' }, { type: 'emoji', val: '🔥' }], answer: 'بركان ثائر', aliases: ['بركان', 'بركان ثائر'], hint: 'جبل يقذف الحمم' },
+      { id: 67, cat: 'animals', items: [{ type: 'emoji', val: '🌊' }, { type: 'emoji', val: '🌪️' }], answer: 'إعصار بحري', aliases: ['اعصار', 'إعصار', 'تسونامي'], hint: 'عاصفة دوارة قوية' },
+      { id: 68, cat: 'animals', items: [{ type: 'emoji', val: '🦋' }, { type: 'emoji', val: '🌺' }], answer: 'فراشة الربيع', aliases: ['فراشة', 'فراشه', 'فراشة الربيع'], hint: 'حشرة ملونة تقف على الزهور' },
+      { id: 69, cat: 'animals', items: [{ type: 'emoji', val: '🐢' }, { type: 'emoji', val: '🐇' }], answer: 'الأرنب والسلحفاة', aliases: ['الارنب والسلحفاة', 'الأرنب والسلحفاة'], hint: 'قصة السباق الشهيرة' },
+      { id: 70, cat: 'animals', items: [{ type: 'emoji', val: '🐺' }, { type: 'emoji', val: '🌕' }], answer: 'ذئب المكتمل', aliases: ['ذئب', 'الذئب', 'ذئب القمر'], hint: 'يعوي عند اكتمال القمر' },
+
+      // --- أشياء وأماكن ومهن (objects: 20) ---
+      { id: 71, cat: 'objects', items: [{ type: 'emoji', val: '🔑' }, { type: 'emoji', val: '🚗' }], answer: 'مفتاح سيارة', aliases: ['مفتاح سيارة', 'مفتاح سياره', 'مفتاح'], hint: 'تشغل به المركبة' },
+      { id: 72, cat: 'objects', items: [{ type: 'emoji', val: '⏰' }, { type: 'emoji', val: '💣' }], answer: 'قنبلة موقوتة', aliases: ['قنبلة موقوتة', 'قنبله موقوته', 'قنبلة'], hint: 'ساعة + قنبلة' },
+      { id: 73, cat: 'objects', items: [{ type: 'emoji', val: '👁️' }, { type: 'emoji', val: '💧' }], answer: 'دمعة', aliases: ['دمعة', 'دمعه', 'دموع'], hint: 'تخرج من العين عند البكاء أو الضحك' },
+      { id: 74, cat: 'objects', items: [{ type: 'emoji', val: '🧠' }, { type: 'emoji', val: '💡' }], answer: 'فكرة ذكية', aliases: ['فكرة', 'فكره', 'فكرة ذكية', 'عبقرية'], hint: 'عقل + مصباح مضيء' },
+      { id: 75, cat: 'objects', items: [{ type: 'emoji', val: '❤️' }, { type: 'emoji', val: '🔑' }], answer: 'مفتاح القلب', aliases: ['مفتاح القلب'], hint: 'قلب + مفتاح' },
+      { id: 76, cat: 'objects', items: [{ type: 'emoji', val: '🐍' }, { type: 'emoji', val: '🪜' }], answer: 'السلم والثعبان', aliases: ['السلم والثعبان', 'سلم وثعبان'], hint: 'لعبة لوحية كلاسيكية' },
+      { id: 77, cat: 'objects', items: [{ type: 'emoji', val: '♟️' }, { type: 'emoji', val: '👑' }], answer: 'كش ملك', aliases: ['كش ملك', 'شطرنج', 'الشطرنج'], hint: 'نهاية لعبة الشطرنج' },
+      { id: 78, cat: 'objects', items: [{ type: 'emoji', val: '🚀' }, { type: 'emoji', val: '🌕' }], answer: 'هبوط على القمر', aliases: ['هبوط على القمر', 'رحلة الى القمر', 'القمر'], hint: 'صاروخ يتجه للقمر' },
+      { id: 79, cat: 'objects', items: [{ type: 'emoji', val: '📚' }, { type: 'emoji', val: '🎓' }], answer: 'تخرج جامعي', aliases: ['تخرج', 'تخرج جامعي', 'حفل تخرج'], hint: 'كتب + قبعة التخرج' },
+      { id: 80, cat: 'objects', items: [{ type: 'emoji', val: '🎂' }, { type: 'emoji', val: '🕯️' }], answer: 'عيد ميلاد', aliases: ['عيد ميلاد', 'حفلة عيد ميلاد'], hint: 'كعكة وشموع' },
+      { id: 81, cat: 'objects', items: [{ type: 'emoji', val: '⛺' }, { type: 'emoji', val: '🔥' }], answer: 'تخييم في البر', aliases: ['تخييم', 'كشتة', 'كشته', 'تخييم في البر'], hint: 'خيمة ونار في الشتاء' },
+      { id: 82, cat: 'objects', items: [{ type: 'emoji', val: '🎣' }, { type: 'emoji', val: '🐟' }], answer: 'صيد السمك', aliases: ['صيد السمك', 'حداق', 'صيد'], hint: 'سنارة + سمكة' },
+      { id: 83, cat: 'objects', items: [{ type: 'emoji', val: '💎' }, { type: 'emoji', val: '💍' }], answer: 'خاتم ألماس', aliases: ['خاتم الماس', 'خاتم ألماس'], hint: 'مجوهرات ثمينة' },
+      { id: 84, cat: 'objects', items: [{ type: 'emoji', val: '👻' }, { type: 'emoji', val: '🏠' }], answer: 'بيت مسكون', aliases: ['بيت مسكون', 'منزل مسكون'], hint: 'شبح + منزل' },
+      { id: 85, cat: 'objects', items: [{ type: 'emoji', val: '📱' }, { type: 'emoji', val: '🍎' }], answer: 'آيفون', aliases: ['ايفون', 'آيفون', 'ابل'], hint: 'هاتف بشعار التفاحة' },
+      { id: 86, cat: 'objects', items: [{ type: 'emoji', val: '🌊' }, { type: 'emoji', val: '🏄' }], answer: 'ركوب الأمواج', aliases: ['ركوب الامواج', 'ركوب الأمواج', 'تزلج على الماء'], hint: 'رياضة مائية' },
+      { id: 87, cat: 'objects', items: [{ type: 'emoji', val: '🎸' }, { type: 'emoji', val: '⭐' }], answer: 'نجم روك', aliases: ['نجم روك', 'عازف جيتار'], hint: 'جيتار + نجمة' },
+      { id: 88, cat: 'objects', items: [{ type: 'emoji', val: '🧭' }, { type: 'emoji', val: '🗺️' }], answer: 'خريطة الكنز', aliases: ['خريطة الكنز', 'خريطه الكنز'], hint: 'بوصلة وخريطة' },
+      { id: 89, cat: 'objects', items: [{ type: 'emoji', val: '🏥' }, { type: 'emoji', val: '🚑' }], answer: 'طوارئ وإسعاف', aliases: ['اسعاف', 'إسعاف', 'طوارئ', 'طوارئ وإسعاف'], hint: 'مستشفى وسيارة إسعاف' },
+      { id: 90, cat: 'objects', items: [{ type: 'emoji', val: '🚒' }, { type: 'emoji', val: '🔥' }], answer: 'إطفاء الحريق', aliases: ['اطفاء الحريق', 'إطفاء الحريق', 'مطافي'], hint: 'سيارة إطفاء ونار' },
+
+      // --- خاص بمحازمي والجيمنج (gaming: 15) ---
+      { id: 91, cat: 'gaming', items: [{ type: 'emoji', val: '🐆' }, { type: 'letter', val: 'ي' }], answer: 'فهدي', aliases: ['فهدي', 'الفهدي'], hint: 'فهد + حرف الياء (اسم الستريمر!)' },
+      { id: 92, cat: 'gaming', items: [{ type: 'emoji', val: '🫡' }, { type: 'emoji', val: '🥇' }], answer: 'محازمي', aliases: ['محازمي', 'المحازم'], hint: 'لقب مجتمع فهدي الأسطوري' },
+      { id: 93, cat: 'gaming', items: [{ type: 'emoji', val: '🟢' }, { type: 'emoji', val: '🎥' }], answer: 'بث كيك', aliases: ['بث كيك', 'كيك', 'ستريم كيك'], hint: 'المنصة الخضراء للبث المباشر' },
+      { id: 94, cat: 'gaming', items: [{ type: 'emoji', val: '🚓' }, { type: 'emoji', val: '🚨' }], answer: 'دورية شرطة', aliases: ['دورية شرطة', 'شرطة', 'عسكري'], hint: 'فهدي فهد في الرول بلاي' },
+      { id: 95, cat: 'gaming', items: [{ type: 'emoji', val: '💰' }, { type: 'emoji', val: '🏦' }], answer: 'سرقة البنك', aliases: ['سرقة البنك', 'سرقه البنك', 'سطو'], hint: 'أشهر مهمة للعصابات في الرول بلاي' },
+      { id: 96, cat: 'gaming', items: [{ type: 'emoji', val: '🎧' }, { type: 'emoji', val: '🎮' }], answer: 'جيمر محترف', aliases: ['جيمر', 'جيمر محترف', 'لاعب'], hint: 'سماعة + يد تحكم' },
+      { id: 97, cat: 'gaming', items: [{ type: 'emoji', val: '🏆' }, { type: 'emoji', val: '👑' }], answer: 'المركز الأول', aliases: ['المركز الاول', 'المركز الأول', 'بطل'], hint: 'كأس وتاج الفوز' },
+      { id: 98, cat: 'gaming', items: [{ type: 'emoji', val: '🎯' }, { type: 'emoji', val: '🔫' }], answer: 'قناص محترف', aliases: ['قناص', 'قناص محترف', 'ايم'], hint: 'تصويب دقيق 100%' },
+      { id: 99, cat: 'gaming', items: [{ type: 'emoji', val: '💬' }, { type: 'emoji', val: '🔥' }], answer: 'شات مولع', aliases: ['شات مولع', 'الشات مولع', 'تفاعل'], hint: 'حماس المتابعين في الشات' },
+      { id: 100, cat: 'gaming', items: [{ type: 'emoji', val: '🪂' }, { type: 'emoji', val: '🏝️' }], answer: 'باتل رويال', aliases: ['باتل رويال', 'ببجي', 'فورتنايت'], hint: 'قفز بالمظلة على جزيرة' },
+      { id: 101, cat: 'gaming', items: [{ type: 'emoji', val: '🧱' }, { type: 'emoji', val: '⛏️' }], answer: 'ماين كرافت', aliases: ['ماين كرافت', 'ماينكرافت'], hint: 'لعبة البناء والتعدين الشهيرة' },
+      { id: 102, cat: 'gaming', items: [{ type: 'emoji', val: '⚽' }, { type: 'emoji', val: '🎮' }], answer: 'فيفا', aliases: ['فيفا', 'اف سي', 'كرة قدم'], hint: 'أشهر لعبة كرة قدم إلكترونية' },
+      { id: 103, cat: 'gaming', items: [{ type: 'emoji', val: '🏎️' }, { type: 'emoji', val: '🏁' }], answer: 'سباق سيارات', aliases: ['سباق سيارات', 'سباق', 'فورمولا'], hint: 'سيارة سباق وعلم النهاية' },
+      { id: 104, cat: 'gaming', items: [{ type: 'emoji', val: '👾' }, { type: 'emoji', val: '🕹️' }], answer: 'ألعاب كلاسيكية', aliases: ['العاب كلاسيكية', 'ألعاب كلاسيكية', 'اركيد'], hint: 'ألعاب الأركيد القديمة' },
+      { id: 105, cat: 'gaming', items: [{ type: 'emoji', val: '🎁' }, { type: 'emoji', val: '💎' }], answer: 'اشتراك هدية', aliases: ['اشتراك هدية', 'سب هدية', 'هدية'], hint: 'أجمل دعم في شات Kick' }
+    ];
+
+    // Expanded Curated Pack (+615 Unique Questions = 720 Total Non-Repeating Questions!)
+    const EXPANDED_PACK_RAW = [
+      // COUNTRIES (+102 => 120 total)
+      ['countries', ['🐪', '⚔️'], 'السعودية', 'مملكة الحرمين والدرعية'],
+      ['countries', ['🏰', '⚓'], 'أبوظبي', 'عاصمة الإمارات'],
+      ['countries', ['🏔️', '🌲'], 'لبنان', 'بلد الأرز'],
+      ['countries', ['🏛️', '🏜️'], 'الأردن', 'موطن البتراء الوردية'],
+      ['countries', ['🌴', '🌊'], 'العراق', 'بلاد الرافدين دجلة والفرات'],
+      ['countries', ['🕌', '🌹'], 'سوريا', 'دمشق الياسمين'],
+      ['countries', ['🕌', '🫒'], 'فلسطين', 'القدس والأقصى'],
+      ['countries', ['☕', '⛰️'], 'اليمن', 'أصل البن العربي'],
+      ['countries', ['🏜️', '🌙'], 'المغرب', 'مملكة الأطلس ومراكش'],
+      ['countries', ['🏜️', '🏛️'], 'تونس', 'قرطاج الخضراء'],
+      ['countries', ['🏜️', '⭐'], 'الجزائر', 'بلد المليون شهيد'],
+      ['countries', ['🌴', '🏜️'], 'ليبيا', 'طرابلس وبنغازي'],
+      ['countries', ['🌊', '🐪'], 'السودان', 'ملتقى النيلين'],
+      ['countries', ['🥨', '🚗'], 'ألمانيا', 'موطن السيارات الفاخرة'],
+      ['countries', ['🧀', '⌚'], 'سويسرا', 'جبال الألب والساعات'],
+      ['countries', ['🌷', '🚲'], 'هولندا', 'بلد الزهور والطواحين'],
+      ['countries', ['🧇', '🍫'], 'بلجيكا', 'مشهورة بالشوكولاتة والوافل'],
+      ['countries', ['🏰', '🎻'], 'النمسا', 'فيينا والموسيقى الكلاسيكية'],
+      ['countries', ['🏛️', '🫒'], 'اليونان', 'أثينا والحضارة الإغريقية'],
+      ['countries', ['🕌', '🌉'], 'تركيا', 'إسطنبول ومضيق البوسفور'],
+      ['countries', ['🕌', '🧿'], 'إسطنبول', 'مدينة القارتين'],
+      ['countries', ['🕌', '🕊️'], 'المدينة المنورة', 'طيبة الطيبة'],
+      ['countries', ['🌊', '🚢'], 'جدة', 'عروس البحر الأحمر'],
+      ['countries', ['🏙️', '🌴'], 'الرياض', 'عاصمة المملكة العربية السعودية'],
+      ['countries', ['🏖️', '⛵'], 'الخبر', 'مدينة ساحلية شرق السعودية'],
+      ['countries', ['⛰️', '🌫️'], 'أبها', 'عروس الجنوب والضباب'],
+      ['countries', ['🌹', '⛰️'], 'الطائف', 'مدينة الورد والمصايف'],
+      ['countries', ['🏝️', '🐚'], 'المالديف', 'جزر سياحية بمياه فيروزية'],
+      ['countries', ['🐘', '🛕'], 'الهند', 'تاج محل والتوابل'],
+      ['countries', ['🕌', '🏙️'], 'ماليزيا', 'كوالالمبور والبرجين التوأم'],
+      ['countries', ['🏝️', '🌋'], 'إندونيسيا', 'جاكرتا وجزيرة بالي'],
+      ['countries', ['🦁', '🏙️'], 'سنغافورة', 'مدينة الأسد في آسيا'],
+      ['countries', ['🎤', '📱'], 'كوريا الجنوبية', 'سيول والتكنولوجيا'],
+      ['countries', ['❄️', '🐻'], 'روسيا', 'أكبر دولة في العالم مساحة'],
+      ['countries', ['🌮', '🌵'], 'المكسيك', 'التاكو والقبعات الكبيرة'],
+      ['countries', ['🥩', '⚽'], 'الأرجنتين', 'بلد التانغو وميسي'],
+      ['countries', ['🦙', '⛰️'], 'بيرو', 'موطن ماتشو بيتشو'],
+      ['countries', ['🦁', '🦒'], 'كينيا', 'رحلات السفاري الإفريقية'],
+      ['countries', ['💎', '🦁'], 'جنوب أفريقيا', 'كيب تاون'],
+      ['countries', ['🏜️', '🔺'], 'الجيزة', 'موقع الأهرامات وأبو الهول'],
+      ['countries', ['🌊', '🏖️'], 'الإسكندرية', 'عروس البحر المتوسط في مصر'],
+      ['countries', ['🏛️', '🎭'], 'روما', 'العاصمة الإيطالية التاريخية'],
+      ['countries', ['🛶', '🎭'], 'البندقية', 'مدينة القنوات المائية في إيطاليا'],
+      ['countries', ['🎨', '⛪'], 'برشلونة', 'مدينة إسبانية شهيرة'],
+      ['countries', ['👑', '🏰'], 'مدريد', 'عاصمة إسبانيا'],
+      ['countries', ['🌉', '🚋'], 'سان فرانسيسكو', 'الجسر الذهبي'],
+      ['countries', ['🎬', '🌴'], 'لوس أنجلوس', 'مدينة هوليوود'],
+      ['countries', ['🎰', '🏜️'], 'لاس فيغاس', 'مدينة الأضواء في الصحراء'],
+      ['countries', ['❄️', '🌌'], 'آيسلندا', 'الشفق القطبي والينابيع الساخنة'],
+      ['countries', ['👑', '🧊'], 'النرويج', 'بلد الفايكنغ والمضايق البحرية'],
+      ['countries', ['🛋️', '❄️'], 'السويد', 'ستوكهولم في شمال أوروبا'],
+      ['countries', ['🧱', '🧜‍♀️'], 'الدنمارك', 'كوبنهاغن'],
+      ['countries', ['☘️', '🎻'], 'أيرلندا', 'الجزيرة الخضراء'],
+      ['countries', ['🏰', '🦄'], 'اسكتلندا', 'إدنبرة'],
+      ['countries', ['🥟', '🏯'], 'بكين', 'عاصمة الصين'],
+      ['countries', ['🍜', '⛩️'], 'كيوتو', 'مدينة المعابد اليابانية'],
+      ['countries', ['🏝️', '🌺'], 'هاواي', 'جزر أمريكية في المحيط الهادئ'],
+      ['countries', ['🏜️', '🏰'], 'العلا', 'مدائن صالح في السعودية'],
+      ['countries', ['🌊', '🌴'], 'صلالة', 'جنة الخريف في سلطنة عمان'],
+      ['countries', ['🏙️', '📖'], 'الشارقة', 'عاصمة الثقافة في الإمارات'],
+      ['countries', ['🎡', '🏝️'], 'فيلكا', 'جزيرة كويتية تاريخية'],
+      ['countries', ['🗼', '🌊'], 'أبراج الكويت', 'أشهر معلم في دولة الكويت'],
+      ['countries', ['🏛️', '🌊'], 'الدار البيضاء', 'كازابلانكا المغربية'],
+      ['countries', ['🏜️', '🕌'], 'مراكش', 'المدينة الحمراء في المغرب'],
+      ['countries', ['⛰️', '❄️'], 'جبل طارق', 'مضيق يربط البحر المتوسط بالمحيط'],
+      ['countries', ['🌉', '🚢'], 'قناة السويس', 'ممر مائي عالمي في مصر'],
+      ['countries', ['🏜️', '☀️'], 'الربع الخالي', 'أكبر صحراء رملية متصلة'],
+      ['countries', ['🏔️', '🧗'], 'جبل إيفرست', 'أعلى قمة جبلية في العالم'],
+      ['countries', ['🌊', '🐟'], 'البحر الأحمر', 'يفصل بين آسيا وأفريقيا'],
+      ['countries', ['🌴', '🌊'], 'الخليج العربي', 'يضم الكويت والسعودية والإمارات'],
+      ['countries', ['❄️', '🐧'], 'القطب الجنوبي', 'قارة أنتاركتيكا المتجمدة'],
+      ['countries', ['❄️', '🐻‍❄️'], 'القطب الشمالي', 'موطن الدب القطبي'],
+      ['countries', ['🕌', '🌿'], 'جرش', 'مدينة أثرية في الأردن'],
+      ['countries', ['🌊', '🧂'], 'البحر الميت', 'أخفض نقطة على سطح الأرض'],
+      ['countries', ['🏜️', '🚀'], 'نيوم', 'مدينة المستقبل في السعودية'],
+      ['countries', ['🏖️', '🌴'], 'شرم الشيخ', 'منتجع مصري على البحر الأحمر'],
+      ['countries', ['🏛️', '🌅'], 'الأقصر', 'تضم ثلث آثار العالم'],
+      ['countries', ['🌊', '🛶'], 'أسوان', 'بوابة مصر الجنوبية'],
+      ['countries', ['🏔️', '🌲'], 'طرابزون', 'لؤلؤة الشمال التركي'],
+      ['countries', ['🎈', '🏜️'], 'كبادوكيا', 'مشهورة بالمناطيد الهوائية'],
+      ['countries', ['🏯', '🌸'], 'أوساكا', 'مدينة يابانية ساحلية'],
+      ['countries', ['🌉', '🦘'], 'سيدني', 'دار الأوبرا الشهيرة في أستراليا'],
+      ['countries', ['☕', '🌧️'], 'سياتل', 'مدينة المطر والقهوة في أمريكا'],
+      ['countries', ['🚀', '🐊'], 'فلوريدا', 'ولاية الشمس في أمريكا'],
+      ['countries', ['🤠', '🌵'], 'تكساس', 'ولاية رعاة البقر'],
+      ['countries', ['🍁', '🏙️'], 'تورونتو', 'أكبر مدينة في كندا'],
+      ['countries', ['⛰️', '🌲'], 'فانكوفر', 'مدينة كندية على المحيط الهادئ'],
+      ['countries', ['☕', '🦜'], 'كولومبيا', 'بلد القهوة في أمريكا الجنوبية'],
+      ['countries', ['⛰️', '🍷'], 'تشيلي', 'دولة طويلة في أمريكا الجنوبية'],
+      ['countries', ['🕌', '🌙'], 'القدس', 'أولى القبلتين وثالث الحرمين'],
+      ['countries', ['🌊', '🍊'], 'يافا', 'مدينة ساحلية تشتهر بالبرتقال'],
+      ['countries', ['🏰', '🌊'], 'عكا', 'مدينة تاريخية بأسوار حصينة'],
+      ['countries', ['🌴', '⛵'], 'البصرة', 'ميناء العراق الجنوبي'],
+      ['countries', ['🏛️', '📚'], 'بغداد', 'عاصمة الرشيد'],
+      ['countries', ['⛰️', '❄️'], 'أربيل', 'قلعة تاريخية شمال العراق'],
+      ['countries', ['🌹', '🏛️'], 'حلب', 'قلعة حلب العريقة'],
+      ['countries', ['🌊', '⛵'], 'اللاذقية', 'مدينة ساحلية في سوريا'],
+      ['countries', ['🏛️', '🌊'], 'بيروت', 'عاصمة لبنان'],
+      ['countries', ['⛰️', '🌲'], 'بعلبك', 'مدينة الأعمدة الرومانية'],
+      ['countries', ['🏝️', '🐢'], 'سقطرى', 'جزيرة الأشجار النادرة في اليمن'],
+      ['countries', ['🏰', '⛰️'], 'صنعاء', 'المدينة القديمة في اليمن'],
+      ['countries', ['🌊', '🚢'], 'عدن', 'ميناء يمني تاريخي'],
+
+      // MOVIES & ANIME (+98 => 120 total)
+      ['movies', ['🤖', '🚗'], 'ترانسفورمرز', 'المتحولون (أوبتيموس برايم)'],
+      ['movies', ['🐼', '🥋'], 'كونغ فو باندا', 'الباندا بو المقاتل'],
+      ['movies', ['👹', '🟢'], 'شريك', 'الغول الأخضر وحماره'],
+      ['movies', ['🧞‍♂️', '🪔'], 'علاء الدين', 'المصباح السحري والبساط'],
+      ['movies', ['🍎', '👸'], 'سنو وايت', 'بياض الثلج والأقزام السبعة'],
+      ['movies', ['👠', '🎃'], 'سندريلا', 'الحذاء الزجاجي وعربة اليقطين'],
+      ['movies', ['🌹', '👹'], 'الجميلة والوحش', 'قصة حب داخل قصر مسحور'],
+      ['movies', ['🧜‍♀️', '🦀'], 'حورية البحر', 'أريل في أعماق المحيط'],
+      ['movies', ['🐘', '🎪'], 'دامبو', 'الفيل الطائر بأذنيه الكبيرتين'],
+      ['movies', ['🦌', '🌲'], 'بامبي', 'غزال الغابة الصغير'],
+      ['movies', ['🤥', '🪵'], 'بينوكيو', 'دمية خشبية يطول أنفها عند الكذب'],
+      ['movies', ['🎈', '🏠'], 'فوق', 'منزل يطير بآلاف البالونات (Up)'],
+      ['movies', ['🤖', '🌱'], 'وول إي', 'روبوت ينظف الأرض (WALL-E)'],
+      ['movies', ['🧠', '😭'], 'قلباً وقالباً', 'مشاعر الفرح والحزن والغضب'],
+      ['movies', ['🎸', '💀'], 'كوكو', 'فتى يحب الموسيقى في المكسيك'],
+      ['movies', ['🦸‍♂️', '👨‍👩‍👧‍👦'], 'أبطال خارقون', 'عائلة خارقة (The Incredibles)'],
+      ['movies', ['🏎️', '⚡'], 'سيارات', 'برق بنزين (Lightning McQueen)'],
+      ['movies', ['🧊', '🐿️'], 'العصر الجليدي', 'السنجاب والبلوطة (Ice Age)'],
+      ['movies', ['🦁', '🦓'], 'مدغشقر', 'حيوانات حديقة نيويورك في جزيرة'],
+      ['movies', ['🐉', '👦'], 'كيف تروض تنينك', 'حازوقة والتنين أبو سن'],
+      ['movies', ['🥷', '🐢'], 'سلاحف النينجا', 'ليوناردو ودوناتيلو ومايكل أنجلو'],
+      ['movies', ['🧽', '🍍'], 'سبونج بوب', 'يعيش في أناناسة تحت البحر'],
+      ['movies', ['🐱', '🐭'], 'توم وجيري', 'أشهر مطاردة بين قط وفأر'],
+      ['movies', ['🕵️‍♂️', '💊'], 'المحقق كونان', 'سينشي كودو بعد تقلصه'],
+      ['movies', ['⚽', '🔥'], 'كابتن ماجد', 'تسديدة النمر والملعب الطويل'],
+      ['movies', ['🏀', '🔴'], 'سلام دانك', 'حسان وفريق الصقور'],
+      ['movies', ['⚔️', '👹'], 'قاتل الشياطين', 'تانجيرو ونيزوكو (Demon Slayer)'],
+      ['movies', ['👁️', '🤞'], 'جوجيتسو كايسن', 'غوجو ساتورو وسوكونا'],
+      ['movies', ['⛓️', '🪚'], 'رجل المنشار', 'دينجي وبوتشيتا (Chainsaw Man)'],
+      ['movies', ['👊', '👨‍🦲'], 'ون بنش مان', 'سايتاما بلكمة واحدة'],
+      ['movies', ['🦸‍♂️', '🏫'], 'أكاديمية بطلي', 'ديكو وأول مايت (My Hero Academia)'],
+      ['movies', ['🐜', '⛓️'], 'هنتر x هنتر', 'غون وكيلوا (القناص)'],
+      ['movies', ['⚗️', '🦾'], 'الخيميائي المعدني', 'إدوارد وألفونس إلريك'],
+      ['movies', ['🗡️', '🖤'], 'بليتش', 'إيتشيغو كوروساكي'],
+      ['movies', ['♣️', '🧙‍♂️'], 'بلاك كلوفر', 'أستا ويونو'],
+      ['movies', ['🏐', '🦅'], 'هايكيو', 'أنمي كرة الطائرة الحماسي'],
+      ['movies', ['⚽', '🔒'], 'بلو لوك', 'المهاجم الأناني الأفضل'],
+      ['movies', ['🕵️‍♀️', '🥜'], 'عائلة الجاسوس', 'لويد وأنيا ويور (Spy x Family)'],
+      ['movies', ['🕶️', '💊'], 'ماتريكس', 'الحبة الحمراء أم الزرقاء'],
+      ['movies', ['🌌', '⚔️'], 'حرب النجوم', 'دارث فيدر والسيف الضوئي'],
+      ['movies', ['🔵', '🌿'], 'أفاتار', 'كوكب باندورا الأزرق'],
+      ['movies', ['🐺', '🧛'], 'توايلايت', 'مصاصو الدماء والمستذئبون'],
+      ['movies', ['🏹', '🔥'], 'مباريات الجوع', 'كاتنيس إيفردين'],
+      ['movies', ['🧪', '🚐'], 'بريكنغ باد', 'والتر وايت وجيسي بينكمان'],
+      ['movies', ['🎭', '🏦'], 'لا كاسا دي بابيل', 'البروفيسور وسرقة دار السك'],
+      ['movies', ['🦑', '🟢'], 'لعبة الحبار', 'تحديات البقاء الكورية'],
+      ['movies', ['🐉', '🪑'], 'صراع العروش', 'العرش الحديدي والتنانين'],
+      ['movies', ['🚲', '👾'], 'أشياء غريبة', 'إليفن والعالم المقلوب (Stranger Things)'],
+      ['movies', ['🐺', '⚔️'], 'ذا ويتشر', 'جيرالت أوف ريفيا'],
+      ['movies', ['🎩', '🚬'], 'بيكي بلايندرز', 'توماس شيلبي في برمنغهام'],
+      ['movies', ['🕵️‍♂️', '🎻'], 'شيرلوك هولمز', 'أشهر محقق في شارع بيكر'],
+      ['movies', ['🚗', '🏁'], 'فاست أند فيوريوس', 'دومينيك توريتو والعائلة'],
+      ['movies', ['🐶', '🔫'], 'جون ويك', 'لا تقترب من كلبه'],
+      ['movies', ['🕶️', '💣'], 'مهمة مستحيلة', 'إيثان هانت'],
+      ['movies', ['🍸', '🔫'], 'جيمس بوند', 'العميل السري 007'],
+      ['movies', ['🥊', '🪜'], 'روكي', 'الملاكم روكي بالبوا'],
+      ['movies', ['🏃‍♂️', '🍫'], 'فورست غامب', 'الحياة مثل علبة شوكولاتة'],
+      ['movies', ['💤', '🌀'], 'إنسيبشن', 'حلم داخل حلم'],
+      ['movies', ['🚀', '⏳'], 'إنترستيلر', 'السفر عبر الثقوب الدودية'],
+      ['movies', ['🥔', '🚀'], 'المريخي', 'زراعة البطاطس على كوكب المريخ'],
+      ['movies', ['🏝️', '🏐'], 'كاست أواي', 'توم هانكس وصديقه الكرة ويلسون'],
+      ['movies', ['🦁', '🧙‍♀️'], 'نارنيا', 'خزانة الملابس السحرية'],
+      ['movies', ['🦍', '🏙️'], 'كينغ كونغ', 'الغوريلا العملاقة فوق ناطحة السحاب'],
+      ['movies', ['🦎', '☢️'], 'غودزيلا', 'ملك الوحوش العملاق'],
+      ['movies', ['👽', '🚲'], 'إي تي', 'الكائن الفضائي اللطيف (E.T.)'],
+      ['movies', ['⚡', '🔨'], 'ثور', 'مطرقة ميولنير'],
+      ['movies', ['🛡️', '🇺🇸'], 'كابتن أمريكا', 'الدرع الدائري'],
+      ['movies', ['💚', '😡'], 'هالك', 'العملاق الأخضر الغاضب'],
+      ['movies', ['🔮', '🧙‍♂️'], 'دكتور سترينج', 'حارس الزمن والأبعاد'],
+      ['movies', ['🐾', '👑'], 'النمر الأسود', 'ملك واكاندا (Black Panther)'],
+      ['movies', ['⚔️', '🏛️'], 'غلادياتور', 'المصارع الروماني ماكسيموس'],
+      ['movies', ['🗡️', '🏴󠁧󠁢󠁳󠁣󠁴󠁿'], 'القلب الشجاع', 'ويليام والاس (Braveheart)'],
+      ['movies', ['🐎', '🏛️'], 'طروادة', 'حصان طروادة الخشبي'],
+      ['movies', ['🧔', '⛵'], 'فايكنغز', 'راغنار لوثبروك'],
+      ['movies', ['🧟', '🔫'], 'الموتى السائرون', 'ريك غرايمز (The Walking Dead)'],
+      ['movies', ['🍄', '🔧'], 'سوبر ماريو', 'إنقاذ الأميرة بيتش'],
+      ['movies', ['🦔', '💨'], 'سونيك', 'القنفذ الأزرق السريع'],
+      ['movies', ['⚡', '🐭'], 'بوكيمون', 'آش وبيكاتشو'],
+      ['movies', ['🃏', '👁️'], 'يوغي يو', 'مبارزة الوحوش وأوراق اللعب'],
+      ['movies', ['🤖', '🐱'], 'دورايمون', 'القط الآلي من المستقبل'],
+      ['movies', ['👦', '🌳'], 'ماوكلي', 'فتى الأدغال'],
+      ['movies', ['🦍', '🌴'], 'طرزان', 'ملك الغابة'],
+      ['movies', ['🏜️', '🤠'], 'لاكي لوك', 'أسرع من ظله'],
+      ['movies', ['🔵', '🍄'], 'السنافر', 'بابا سنفور وشرشبيل'],
+      ['movies', ['🕵️‍♂️', '🐕'], 'سكوبي دو', 'فريق حل الألغاز'],
+      ['movies', ['🦆', '💰'], 'العم دهب', 'السباحة في خزينة الذهب'],
+      ['movies', ['🐭', '🎀'], 'ميكي ماوس', 'أشهر شخصية كرتونية من ديزني'],
+      ['movies', ['🐰', '🥕'], 'باغز باني', 'الأرنب آكل الجزر'],
+      ['movies', ['🐦', '🐱'], 'تويتي وسيلفستر', 'العصفور الأصفر والقط'],
+      ['movies', ['🐺', '🐦'], 'بيب بيب', 'الذئب المفترس وطائر الطريق السريع'],
+      ['movies', ['⛵', '🥬'], 'باباي', 'يأكل السبانخ ليصبح قوياً'],
+      ['movies', ['⌚', '👽'], 'بن تن', 'ساعة الأومنيتريكس'],
+      ['movies', ['🧪', '👧'], 'فتيات القوة', 'بلوسوم وبابلز وباتركاب'],
+      ['movies', ['🐶', '💜'], 'كوردج الجبان', 'الكلب الجبان في مزرعة معزولة'],
+      ['movies', ['🧬', '👦'], 'مختبر دكستر', 'العبقري الصغير'],
+      ['movies', ['🌊', '🧽'], 'بسيط نجم', 'صديق سبونج بوب المفضل'],
+      ['movies', ['🦀', '💵'], 'مستر سلطع', 'صاحب مطعم مقرمش سلطع'],
+      ['movies', ['🦑', '🎷'], 'شفيق حبار', 'جار سبونج بوب المتذمر'],
+
+      // FOOD (+105 => 120 total)
+      ['food', ['🥩', '🍚'], 'مندي لحم', 'يُطبخ في حفرة تحت الأرض'],
+      ['food', ['🐟', '🌴'], 'مجبوس سمك', 'أكلة خليجية تقليدية'],
+      ['food', ['🦐', '🍚'], 'مربين', 'أرز بالروبيان على الطريقة الكويتية'],
+      ['food', ['🌾', '🍖'], 'هريس', 'طبق رمضاني خليجي شهير'],
+      ['food', ['🍞', '🍲'], 'تشريب', 'خبز رقاق مشرب بالمرق'],
+      ['food', ['🍯', '🍩'], 'لقيمات', 'كرات مقلية مقرمشة بالدبس أو العسل'],
+      ['food', ['🧀', '🍯'], 'كنافة', 'حلى شرقي بالجبن والقطر'],
+      ['food', ['🥜', '🍯'], 'بقلاوة', 'عجينة مورقة بالمكسرات'],
+      ['food', ['🥛', '🌹'], 'مهلبية', 'حلى بارد بالحليب وماء الورد'],
+      ['food', ['🍚', '🥛'], 'رز بلبن', 'حلى كلاسيكي محبوب'],
+      ['food', ['🍵', '🌿'], 'شاي بالنعناع', 'مشروب الضيافة اليومي'],
+      ['food', ['🍵', '🥛'], 'شاي كرك', 'شاي بالحليب والهيل والزعفران'],
+      ['food', ['☕', '🍫'], 'موكا', 'قهوة بالشوكولاتة'],
+      ['food', ['☕', '🥛'], 'لاتيه', 'إسبريسو مع حليب مبخر'],
+      ['food', ['🧊', '☕'], 'آيس كوفي', 'قهوة مثلجة منعشة'],
+      ['food', ['🍊', '🥤'], 'عصير برتقال', 'غني بفيتامين سي'],
+      ['food', ['🥭', '🥤'], 'عصير مانجو', 'عصير استوائي كثيف'],
+      ['food', ['🍌', '🥛'], 'حليب بالموز', 'مشروب الطاقة الطبيعي'],
+      ['food', ['🥑', '🍯'], 'عصير أفوكادو', 'يُقدم مع العسل والمكسرات'],
+      ['food', ['🍔', '🧀'], 'تشيز برجر', 'برجر بالجبن الذائب'],
+      ['food', ['🍕', '🍄'], 'بيتزا مشروم', 'بيتزا بالفطر والجبن'],
+      ['food', ['🍝', '🍅'], 'سباغيتي بولونيز', 'معكرونة بالصلصة الحمراء'],
+      ['food', ['🍝', '🧀'], 'فيتوتشيني ألفريدو', 'باستا بالصلصة البيضاء'],
+      ['food', ['🥗', '🐔'], 'سلطة سيزر', 'خس ودجاج مشوي وصوص سيزر'],
+      ['food', ['🍆', '🧄'], 'متبل باذنجان', 'مقبلات شامية مشوية'],
+      ['food', ['🫘', '🫒'], 'حمص بالزيت', 'طبق مقبلات عربي أساسي'],
+      ['food', ['🍇', '🍚'], 'ورق عنب', 'محشي بالأرز والحامض'],
+      ['food', ['🫑', '🍚'], 'محشي فلفل', 'فلفل رومي محشو بالأرز'],
+      ['food', ['🥟', '🥩'], 'سمبوسة لحم', 'مقبلات رمضانية مقرمشة'],
+      ['food', ['🧀', '🥟'], 'سمبوسة جبن', 'مثلثات مقرمشة محشوة بالجبن'],
+      ['food', ['🍗', '🌶️'], 'بروستد حار', 'دجاج مقلي مقرمش'],
+      ['food', ['🍢', '🔥'], 'كباب مشوي', 'أسياخ لحم على الفحم'],
+      ['food', ['🍗', '🍋'], 'شيش طاووق', 'مكعبات دجاج متبلة ومشوية'],
+      ['food', ['🐟', '🍟'], 'فيش أند تشيبس', 'سمك مقلي مع بطاطس'],
+      ['food', ['🍣', '🥢'], 'سوشي سالمون', 'طبق ياباني بالأرز والسمك'],
+      ['food', ['🍜', '🥚'], 'رامن ياباني', 'شوربة نودلز ساخنة'],
+      ['food', ['🌮', '🥑'], 'تاكو مكسيكي', 'خبز تورتيلا محشو'],
+      ['food', ['🥞', '🍁'], 'بان كيك', 'فطائر الإفطار مع شراب القيقب'],
+      ['food', ['🧇', '🍓'], 'وافل بالفراولة', 'حلى مقرمش مربع الشكل'],
+      ['food', ['🍨', '🍫'], 'آيس كريم شوكولاتة', 'مثلجات باردة'],
+      ['food', ['🍉', '🧀'], 'بطيخ وجبن', 'ثنائي صيفي منعش'],
+      ['food', ['🥥', '🍍'], 'بينا كولادا', 'أناناس وجوز الهند'],
+      ['food', ['🌽', '🧈'], 'ذرة بالزبدة', 'ذرة مسلوقة ساخنة'],
+      ['food', ['🍿', '🎬'], 'فشار', 'رفيق الأفلام والمسلسلات'],
+      ['food', ['🥜', '🍫'], 'سنيكرز', 'شوكولاتة بالفول السوداني والكراميل'],
+      ['food', ['🥨', '🧂'], 'بريتزل', 'مخبوز مملح'],
+      ['food', ['🥯', '🧀'], 'بيغل بالجبن', 'خبز دائري محمص'],
+      ['food', ['🥪', '🥓'], 'كلوب ساندوتش', 'ساندوتش من ثلاث طبقات'],
+      ['food', ['🍲', '🥕'], 'شوربة خضار', 'حساء دافئ وصحي'],
+      ['food', ['🍅', '🍲'], 'شوربة طماطم', 'حساء أحمر كريمي'],
+      ['food', ['🍄', '🍲'], 'شوربة فطر', 'حساء المشروم بالكريمة'],
+      ['food', ['🍤', '🍋'], 'روبيان مقلي', 'جمبري ذهبي مقرمش'],
+      ['food', ['🦞', '🧈'], 'لوبستر مشوي', 'كركند بحري فاخر'],
+      ['food', ['🦀', '🌶️'], 'سلطعون حار', 'مأكولات بحرية'],
+      ['food', ['🥩', '🍄'], 'ستيك لحم', 'شريحة لحم مشوية'],
+      ['food', ['🍗', '🍯'], 'أجنحة دجاج بالعسل', 'تشيكن وينجز'],
+      ['food', ['🥔', '🧀'], 'بطاطس بالجبن', 'تشيلي تشيز فرايز'],
+      ['food', ['🧅', '⭕'], 'حلقات بصل', 'مقرمشة ومقلية'],
+      ['food', ['🥒', '🥛'], 'خيار باللبن', 'سلطة باردة منعشة'],
+      ['food', ['🍅', '🌿'], 'تبولة', 'سلطة بقدونس وبرغل وطماطم'],
+      ['food', ['🍞', '🥗'], 'فتوش', 'سلطة بالخبز المحمص ودبس الرمان'],
+      ['food', ['🫘', '🍅'], 'فول مدمس', 'طبق إفطار شعبي عريق'],
+      ['food', ['🥚', '🍅'], 'شكشوكة', 'بيض مطبوخ مع الطماطم والفلفل'],
+      ['food', ['🧀', '🍞'], 'مناقيش جبن', 'فطيرة مخبوزة ساخنة'],
+      ['food', ['🌿', '🫒'], 'مناقيش زعتر', 'زعتر وزيت زيتون'],
+      ['food', ['🥧', '🥩'], 'صفيحة لحم', 'فطائر لحم مفروم'],
+      ['food', ['🧁', '🍓'], 'كب كيك', 'كيكة صغيرة مزينة بالكريمة'],
+      ['food', ['🍰', '🍒'], 'تشيز كيك', 'كيكة الجبن الباردة'],
+      ['food', ['🍩', '🍫'], 'دونات شوكولاتة', 'كعكة دائرية مغطاة بالشوكولاتة'],
+      ['food', ['🍮', '🍯'], 'كريم كراميل', 'حلى ناعم بصوص الكراميل'],
+      ['food', ['🍧', '🍓'], 'سلاش بارد', 'ثلج مجروش بالنكهات'],
+      ['food', ['🍵', '🍋'], 'شاي بالليمون', 'مشروب دافئ مهدئ'],
+      ['food', ['🥛', '🍯'], 'حليب بالعسل', 'مشروب دافئ قبل النوم'],
+      ['food', ['🍑', '🧊'], 'آيس تي خوخ', 'شاي مثلج بنكهة الخوخ'],
+      ['food', ['🍇', '🥤'], 'عصير عنب', 'عصير فاكهة طبيعي'],
+      ['food', ['🍐', '🍏'], 'سلطة فواكه', 'مزيج الفواكه الطازجة'],
+      ['food', ['🥝', '🍓'], 'سموذي فواكه', 'مشروب بارد صحي'],
+      ['food', ['🌰', '🔥'], 'كستناء مشوية', 'أبو فروة في الشتاء'],
+      ['food', ['🍠', '🔥'], 'بطاطا حلوة مشوية', 'وجبة شتوية دافئة'],
+      ['food', ['🍪', '🥛'], 'بسكويت وحليب', 'وجبة خفيفة'],
+      ['food', ['🥖', '🧄'], 'خبز بالثوم', 'يُقدم بجانب الباستا والبيتزا'],
+      ['food', ['🌮', '🧀'], 'ناتشوز بالجبن', 'رقائق ذرة مقرمشة'],
+      ['food', ['🌯', '🐔'], 'فاهيتا دجاج', 'شرائح دجاج مع فلفل ملون'],
+      ['food', ['🍚', '🍛'], 'برياني دجاج', 'أرز متبل بالبهارات الهندية'],
+      ['food', ['🫓', '🧈'], 'خبز نان بالزبدة', 'خبز هندي ساخن'],
+      ['food', ['🥟', '🥢'], 'دمبلينغ', 'فطائر آسيوية مطهوة على البخار'],
+      ['food', ['🍙', '🐟'], 'أونيغيري', 'كرة أرز يابانية مثلثة'],
+      ['food', ['🍡', '🍵'], 'موتشي ياباني', 'حلى أرز مطاطي'],
+      ['food', ['🍨', '🥭'], 'مانجو ستيكي رايس', 'حلى تايلاندي شهير'],
+      ['food', ['🥨', '🍫'], 'تشوروز بالشوكولاتة', 'حلى إسباني مقلي'],
+      ['food', ['🥐', '🍫'], 'بان أو شوكولا', 'مخبوز فرنسي بالشوكولاتة'],
+      ['food', ['🍰', '☕'], 'تيراميسو', 'حلى إيطالي بالقهوة والماسكربوني'],
+      ['food', ['🍧', '🍨'], 'جيلاتو إيطالي', 'مثلجات إيطالية كريمية'],
+      ['food', ['🥗', '🫒'], 'سلطة يونانية', 'طماطم وخيار وجبن فيتا وزيتون'],
+      ['food', ['🥙', '🥩'], 'دونر كباب', 'شاورما على الطريقة التركية'],
+      ['food', ['🍖', '🍚'], 'قوزي لحم', 'طبق الولائم والمناسبات'],
+      ['food', ['🍗', '🥔'], 'دجاج مشوي بالفرن', 'وجبة عائلية كلاسيكية'],
+      ['food', ['🐟', '🍋'], 'سمك مشوي', 'طبق بحري صحي'],
+      ['food', ['🦐', '🍝'], 'باستا بالروبيان', 'معكرونة بالمأكولات البحرية'],
+      ['food', ['🥑', '🍞'], 'توست أفوكادو', 'فطور عصري صحي'],
+      ['food', ['🥜', '🍞'], 'زبدة الفول السوداني', 'تُدهن على التوست'],
+      ['food', ['🍓', '🍞'], 'مربى الفراولة', 'حلى الفطور الصباحي'],
+      ['food', ['🧀', '🍕'], 'بيتزا مارغريتا', 'طماطم وجبن موزاريلا وريحان'],
+      ['food', ['🌶️', '🍕'], 'بيتزا بيبروني', 'أشهر نوع بيتزا في العالم'],
+      ['food', ['🍗', '🍔'], 'زنجر برجر', 'برجر دجاج مقرمش حار'],
+
+      // ANIMALS & NATURE (+105 => 120 total)
+      ['animals', ['🐬', '🌊'], 'دلفين', 'صديق الإنسان الذكي في البحر'],
+      ['animals', ['🐋', '🔵'], 'الحوت الأزرق', 'أضخم كائن حي على وجه الأرض'],
+      ['animals', ['🐙', '8️⃣'], 'أخطبوط', 'يمتلك ثمانية أذرع وثلاثة قلوب'],
+      ['animals', ['🦀', '🏖️'], 'سلطعون', 'يمشي بشكل جانبي على الشاطئ'],
+      ['animals', ['🐢', '🌊'], 'سلحفاة بحرية', 'تعيش لعشرات السنين في المحيط'],
+      ['animals', ['🐊', '🏞️'], 'تمساح', 'مفترس برمائي بفك قوي'],
+      ['animals', ['🦛', '🌊'], 'فرس النهر', 'حيوان ضخم يعيش في الأنهار'],
+      ['animals', ['🦏', '🛡️'], 'وحيد القرن', 'يمتلك قرناً على أنفه'],
+      ['animals', ['🦒', '🌳'], 'زرافة', 'أطول حيوان بري بفضل رقبتها'],
+      ['animals', ['🦓', '🏁'], 'حمار وحشي', 'مخطط بالأبيض والأسود'],
+      ['animals', ['🐆', '⚡'], 'فهد', 'أسرع حيوان بري في العالم'],
+      ['animals', ['🐅', '🟠'], 'نمر', 'مفترس مخطط يعيش في الغابات'],
+      ['animals', ['🐻‍❄️', '❄️'], 'دب قطبي', 'يعيش في القطب الشمالي المتجمد'],
+      ['animals', ['🐨', '🌿'], 'كوالا', 'ينام ساعات طويلة على شجر الأوكالبتوس'],
+      ['animals', ['🐒', '🍌'], 'قرد', 'يتسلق الأشجار ويحب الموز'],
+      ['animals', ['🦍', '🌲'], 'غوريلا', 'أضخم أنواع الرئيسيات'],
+      ['animals', ['🦊', '🧠'], 'ثعلب', 'يُضرب به المثل في المكر والذكاء'],
+      ['animals', ['🦔', '📌'], 'قنفذ', 'يغطي جسمه الأشواك للحماية'],
+      ['animals', ['🐿️', '🌰'], 'سنجاب', 'يجمع البندق والبلوط للشتاء'],
+      ['animals', ['🦇', '🌙'], 'خفاش', 'الحيوان الثديي الوحيد القادر على الطيران'],
+      ['animals', ['🦅', '🏔️'], 'نسر', 'ملك الطيور الجارحة'],
+      ['animals', ['🦚', '🌈'], 'طاووس', 'يشتهر بريشه الملون الجميل'],
+      ['animals', ['🦩', '🌸'], 'فلامنغو', 'طائر وردي يقف على ساق واحدة'],
+      ['animals', ['🦜', '🗣️'], 'ببغاء', 'طائر يقلد أصوات البشر'],
+      ['animals', ['🦢', '👑'], 'بجعة', 'طائر مائي أبيض رشيق'],
+      ['animals', ['🕊️', '🫒'], 'حمامة السلام', 'رمز السلام العالمي'],
+      ['animals', ['🐝', '🌸'], 'نحلة', 'تنتج العسل وتلقح الأزهار'],
+      ['animals', ['🐜', '💪'], 'نملة', 'حشرة نشيطة تحمل أضعاف وزنها'],
+      ['animals', ['🐞', '🔴'], 'دعسوقة', 'خنفساء حمراء منقطة بالأسود'],
+      ['animals', ['🦂', '🏜️'], 'عقرب', 'كائن صحراوي سام'],
+      ['animals', ['🕷️', '🕸️'], 'عنكبوت', 'ينسج بيوتاً من الخيوط الحريرية'],
+      ['animals', ['🐌', '🏠'], 'حلزون', 'يحمل بيته على ظهره ويمشي ببطء'],
+      ['animals', ['🐍', '🏜️'], 'أفعى', 'زاحف بدون أرجل'],
+      ['animals', ['🦎', '🏜️'], 'سحلية', 'تتكيف مع حرارة الصحراء'],
+      ['animals', ['🐸', '💧'], 'ضفدع', 'برمائي يقفز عالياً'],
+      ['animals', ['🦌', '🌲'], 'غزال', 'حيوان رشيق بقرون متفرعة'],
+      ['animals', ['🐎', '🏆'], 'حصان عربي', 'رمز الأصالة والسرعة'],
+      ['animals', ['🦙', '⛰️'], 'لاما', 'حيوان يعيش في جبال الأنديز'],
+      ['animals', ['🐕', '🦴'], 'كلب وفي', 'أوفى صديق للإنسان'],
+      ['animals', ['🐈', '🧶'], 'قط أليف', 'حيوان منزلي يحب اللعب'],
+      ['animals', ['🐑', '🧶'], 'خروف', 'نحصل منه على الصوف'],
+      ['animals', ['🐄', '🥛'], 'بقرة', 'مصدر الحليب والألبان'],
+      ['animals', ['🐓', '🌅'], 'ديك', 'يصيح عند شروق الشمس'],
+      ['animals', ['🦆', '🌊'], 'بطة', 'تسبح في البحيرات'],
+      ['animals', ['🦈', '🔨'], 'قرش المطرقة', 'قرش برأس يشبه المطرقة'],
+      ['animals', ['🪼', '🌊'], 'قنديل البحر', 'كائن بحري شفاف'],
+      ['animals', ['🐡', '📌'], 'سمكة منتفخة', 'تنتفخ عند الشعور بالخطر'],
+      ['animals', ['🐠', '🪸'], 'سمكة المهرج', 'تعيش بين الشعاب المرجانية'],
+      ['animals', ['🦭', '🧊'], 'فقمة', 'تعيش في المياه الباردة'],
+      ['animals', ['🦦', '🌊'], 'قضاعة البحر', 'ثعلب الماء اللطيف'],
+      ['animals', ['🦫', '🪵'], 'قندس', 'يبني السدود في الأنهار'],
+      ['animals', ['🦡', '🌲'], 'غرير العسل', 'حيوان شجاع لا يهاب أحداً'],
+      ['animals', ['🐘', '👂'], 'فيل أفريقي', 'أكبر حيوان بري على الأرض'],
+      ['animals', ['🐪', '💧'], 'جمل', 'يخزن الماء والدهون في سنامه'],
+      ['animals', ['🐆', '🌳'], 'نمر مرقط', 'يجيد تسلق الأشجار'],
+      ['animals', ['🦓', '🦁'], 'السافانا', 'سهول أفريقيا الواسعة'],
+      ['animals', ['🌴', '💧'], 'واحة صحراوية', 'جنة خضراء وسط الرمال'],
+      ['animals', ['🏜️', '🌬️'], 'عاصفة رملية', 'غبار ورياح في الصحراء'],
+      ['animals', ['⚡', '⛈️'], 'برق ورعد', 'ظاهرة جوية في العواصف'],
+      ['animals', ['❄️', '🌨️'], 'عاصفة ثلجية', 'تساقط كثيف للثلوج'],
+      ['animals', ['🌅', '☀️'], 'شروق الشمس', 'بداية يوم جديد'],
+      ['animals', ['🌇', '🌙'], 'غروب الشمس', 'لحظة اختفاء الشمس في الأفق'],
+      ['animals', ['🌑', '☀️'], 'كسوف الشمس', 'القمر يحجب ضوء الشمس'],
+      ['animals', ['🌕', '🌍'], 'خسوف القمر', 'ظل الأرض يغطي القمر'],
+      ['animals', ['☄️', '🌌'], 'نيزك', 'صخرة فضائية تخترق الغلاف الجوي'],
+      ['animals', ['🪐', '💫'], 'كوكب زحل', 'يشتهر بحلقاته الدائرية'],
+      ['animals', ['🌍', '🌊'], 'كوكب الأرض', 'الكوكب الأزرق'],
+      ['animals', ['🔴', '🚀'], 'كوكب المريخ', 'الكوكب الأحمر'],
+      ['animals', ['🌌', '⭐'], 'مجرة درب التبانة', 'موطن مجموعتنا الشمسية'],
+      ['animals', ['🌊', '🏝️'], 'جزيرة استوائية', 'أرض محاطة بالماء من كل الجهات'],
+      ['animals', ['🏞️', '💧'], 'شلال', 'مياه تنهمر من أعلى الجبل'],
+      ['animals', ['🌲', '⛰️'], 'غابة صنوبر', 'أشجار دائمة الخضرة'],
+      ['animals', ['🌵', '☀️'], 'صبار', 'نبات صحراوي يتحمل العطش'],
+      ['animals', ['🌹', '🌿'], 'وردة جورية', 'أجمل الزهور العطرية'],
+      ['animals', ['🌷', '🌱'], 'زهرة التوليب', 'زهرة ربيعية شهيرة'],
+      ['animals', ['🍂', '🌬️'], 'فصل الخريف', 'تتساقط فيه أوراق الأشجار'],
+      ['animals', ['🌸', '🦋'], 'فصل الربيع', 'تتفتح فيه الأزهار'],
+      ['animals', ['☀️', '🏖️'], 'فصل الصيف', 'موسم البحر والإجازات'],
+      ['animals', ['☃️', '🧣'], 'فصل الشتاء', 'موسم البرد والأمطار'],
+      ['animals', ['🪸', '🐠'], 'شعاب مرجانية', 'غابات أعماق البحار'],
+      ['animals', ['🐚', '🦪'], 'لؤلؤة', 'تتكون داخل المحار في الخليج'],
+      ['animals', ['🦢', '🏞️'], 'بحيرة البجع', 'مياه هادئة وطيور بيضاء'],
+      ['animals', ['🦅', '🇺🇸'], 'عقاب أصلع', 'طائر جارح قوي'],
+      ['animals', ['🦉', '🎓'], 'بومة حكيمة', 'رمز الحكمة في القصص'],
+      ['animals', ['🦢', '🦆'], 'طيور مهاجرة', 'تسافر آلاف الكيلومترات'],
+      ['animals', ['🐛', '🦋'], 'يرقة وفراشة', 'دورة حياة مدهشة'],
+      ['animals', ['🐝', '🍯'], 'خلية نحل', 'بيت النحل السداسي'],
+      ['animals', ['🕷️', '💧'], 'ندى الصباح', 'قطرات الماء على خيوط العنكبوت'],
+      ['animals', ['🌋', '🏝️'], 'جزيرة بركانية', 'تكونت من الحمم البركانية'],
+      ['animals', ['🏔️', '❄️'], 'قمة جليدية', 'ثلوج دائمة فوق الجبال'],
+      ['animals', ['🌊', '🌙'], 'المد والجزر', 'ارتفاع وانخفاض مستوى البحر'],
+      ['animals', ['🌬️', '🍂'], 'نسيم عليل', 'هواء لطيف ومنعش'],
+      ['animals', ['☀️', '🕶️'], 'شمس ساطعة', 'جو مشمس وصافٍ'],
+      ['animals', ['🌫️', '🚗'], 'ضباب كثيف', 'رؤية منخفضة على الطريق'],
+      ['animals', ['🌈', '☁️'], 'سماء صافية', 'بعد زوال الغيوم'],
+      ['animals', ['🐘', '🦏'], 'عمالقة البرية', 'أضخم الحيوانات في أفريقيا'],
+      ['animals', ['🦁', '👑'], 'ملك الغابة', 'الأسد'],
+      ['animals', ['🦈', '🐬'], 'أعماق المحيط', 'عالم البحار'],
+      ['animals', ['🐎', '🏜️'], 'خيل الأصايل', 'الخيول العربية'],
+      ['animals', ['🦅', '🏜️'], 'صقر شاهين', 'أسرع طائر في الانقضاض'],
+      ['animals', ['🐫', '🏁'], 'سباق الهجن', 'رياضة تراثية خليجية'],
+      ['animals', ['🦅', '🧤'], 'القنص بالصقور', 'هواية تراثية عريقة'],
+      ['animals', ['🌿', '🌧️'], 'رائحة المطر', 'أجمل إحساس في الشتاء'],
+      ['animals', ['🌳', '🐦'], 'عش العصفور', 'بيت الطيور فوق الأغصان'],
+      ['animals', ['🍄', '🌲'], 'فطر الغابة', 'ينمو بعد المطر'],
+
+      // OBJECTS, PLACES & PROFESSIONS (+100 => 120 total)
+      ['objects', ['👨‍⚕️', '🩺'], 'طبيب', 'يعالج المرضى في المستشفى'],
+      ['objects', ['👨‍🏫', '📝'], 'معلم', 'يربي الأجيال في المدرسة'],
+      ['objects', ['👨‍✈️', '✈️'], 'طيار', 'يقود الطائرة في السماء'],
+      ['objects', ['👨‍🚀', '🚀'], 'رائد فضاء', 'يسافر إلى الفضاء الخارجي'],
+      ['objects', ['👨‍🍳', '🍲'], 'طباخ', 'يعد أشهى الأطباق'],
+      ['objects', ['👮‍♂️', '🚓'], 'شرطي', 'يحافظ على الأمن والنظام'],
+      ['objects', ['👨‍🚒', '🚒'], 'رجل إطفاء', 'ينقذ الأرواح ويطفئ الحرائق'],
+      ['objects', ['👷‍♂️', '🏗️'], 'مهندس معماري', 'يصمم المباني والأبراج'],
+      ['objects', ['⚖️', '👨‍⚖️'], 'قاضي', 'يحكم بالعدل في المحكمة'],
+      ['objects', ['📸', '🎥'], 'مصور محترف', 'يلتقط أجمل اللحظات'],
+      ['objects', ['⚽', '🥅'], 'كرة القدم', 'الرياضة الشعبية الأولى في العالم'],
+      ['objects', ['🏀', '⛹️'], 'كرة السلة', 'تسجيل النقاط في السلة العالية'],
+      ['objects', ['🎾', '🏸'], 'تنس أرضي', 'مضرب وكرة صفراء'],
+      ['objects', ['🏊', '🏅'], 'سباحة', 'رياضة مائية أولمبية'],
+      ['objects', ['🏋️', '💪'], 'رفع أثقال', 'بناء القوة والعضلات'],
+      ['objects', ['🥊', '🔔'], 'ملاكمة', 'نزال داخل الحلبة'],
+      ['objects', ['♟️', '🧠'], 'شطرنج', 'لعبة الملوك والذكاء'],
+      ['objects', ['🏹', '🎯'], 'رماية', 'إصابة الهدف بالسهم'],
+      ['objects', ['🚴', '⛰️'], 'سباق دراجات', 'رياضة التحمل'],
+      ['objects', ['⛷️', '❄️'], 'تزلج على الجليد', 'رياضة شتوية'],
+      ['objects', ['💻', '⌨️'], 'لابتوب', 'كمبيوتر محمول'],
+      ['objects', ['🖥️', '🖱️'], 'كمبيوتر مكتبي', 'جهاز PC كامل'],
+      ['objects', ['⌚', '📱'], 'ساعة ذكية', 'ترتبط بالهاتف وتقيس نبضات القلب'],
+      ['objects', ['🎧', '🎵'], 'سماعات رأس', 'للاستماع للصوتيات بوضوح'],
+      ['objects', ['🔋', '⚡'], 'شاحن متنقل', 'باور بانك للطوارئ'],
+      ['objects', ['📡', '📶'], 'واي فاي', 'اتصال الإنترنت اللاسلكي'],
+      ['objects', ['🔒', '🔑'], 'قفل ومفتاح', 'لحماية الممتلكات'],
+      ['objects', ['🔍', '🕵️'], 'عدسة مكبرة', 'للبحث عن الأدلة والتفاصيل'],
+      ['objects', ['🔭', '⭐'], 'تلسكوب', 'لرصد النجوم والكواكب'],
+      ['objects', ['🔬', '🧪'], 'مجهر', 'لفحص الكائنات الدقيقة'],
+      ['objects', ['🧭', '🗺️'], 'بوصلة', 'تحدد الاتجاهات الأربعة'],
+      ['objects', ['⏳', '🏜️'], 'ساعة رملية', 'أداة قديمة لقياس الوقت'],
+      ['objects', ['⏰', '🛏️'], 'منبه الصباح', 'يوقظك للدوام'],
+      ['objects', ['💡', '⚡'], 'مصباح كهربائي', 'اختراع توماس إديسون'],
+      ['objects', ['🧲', '🔩'], 'مغناطيس', 'يجذب الحديد والمعادن'],
+      ['objects', ['🧯', '🔥'], 'طفاية حريق', 'أداة أمان ضرورية'],
+      ['objects', ['🧰', '🔧'], 'صندوق أدوات', 'يحتوي على المفكات والمفاتيح'],
+      ['objects', ['✂️', '📄'], 'مقص وورق', 'أدوات مكتبية'],
+      ['objects', ['🖌️', '🎨'], 'لوحة فنية', 'رسم بالألوان والفرشاة'],
+      ['objects', ['📖', '🔖'], 'كتاب', 'خير جليس في الزمان'],
+      ['objects', ['📰', '☕'], 'جريدة الصباح', 'قراءة الأخبار اليومية'],
+      ['objects', ['✉️', '🕊️'], 'رسالة بريدية', 'تواصل مكتوب'],
+      ['objects', ['💳', '🏧'], 'بطاقة بنكية', 'للدفع الإلكتروني والسحب'],
+      ['objects', ['💰', '🏦'], 'خزنة بنك', 'حفظ الأموال والذهب'],
+      ['objects', ['👑', '💎'], 'تاج ملكي', 'يرتديه الملوك'],
+      ['objects', ['✈️', '🛂'], 'جواز سفر', 'وثيقة السفر بين الدول'],
+      ['objects', ['🧳', '✈️'], 'حقيبة سفر', 'تجهيز الأغراض للرحلة'],
+      ['objects', ['🏨', '⭐'], 'فندق خمس نجوم', 'إقامة سياحية فاخرة'],
+      ['objects', ['🏟️', '⚽'], 'ملعب كرة قدم', 'مدرجات وجماهير'],
+      ['objects', ['🏛️', '🖼️'], 'متحف', 'يعرض الآثار والتحف التاريخية'],
+      ['objects', ['🕌', '📿'], 'مسجد', 'مكان الصلاة والعبادة'],
+      ['objects', ['🏫', '🎒'], 'مدرسة', 'مكان طلب العلم'],
+      ['objects', ['🎓', '🏛️'], 'جامعة', 'التعليم العالي'],
+      ['objects', ['🏥', '💊'], 'صيدلية', 'صرف الأدوية والعلاج'],
+      ['objects', ['🏪', '🛒'], 'سوبر ماركت', 'التسوق اليومي'],
+      ['objects', ['⛽', '🚗'], 'محطة وقود', 'تعبئة البنزين للسيارة'],
+      ['objects', ['🚦', '🚗'], 'إشارة مرور', 'أحمر وأصفر وأخضر'],
+      ['objects', ['🌉', '🌊'], 'جسر معلق', 'يربط بين ضفتين'],
+      ['objects', ['⚓', '🚢'], 'ميناء بحري', 'رسو السفن والبواخر'],
+      ['objects', ['🚁', '🏥'], 'طائرة هليكوبتر', 'مروحية إنقاذ ونقل'],
+      ['objects', ['🚄', '🛤️'], 'قطار سريع', 'وسيلة نقل على السكك الحديدية'],
+      ['objects', ['🚇', '🏙️'], 'مترو الأنفاق', 'قطار تحت الأرض'],
+      ['objects', ['🚕', '🏙️'], 'سيارة أجرة', 'تاكسي'],
+      ['objects', ['🏍️', '🪖'], 'دراجة نارية', 'موتوسيكل'],
+      ['objects', ['🚲', '🌳'], 'دراجة هوائية', 'رياضة وصديقة للبيئة'],
+      ['objects', ['⛵', '🌬️'], 'قارب شراعي', 'يتحرك بقوة الرياح'],
+      ['objects', ['🚀', '🛰️'], 'قمر صناعي', 'يدور حول الأرض للاتصالات'],
+      ['objects', ['🎁', '🎀'], 'صندوق هدايا', 'مفاجأة جميلة'],
+      ['objects', ['🎈', '🎉'], 'حفلة واحتفال', 'أجواء الفرح والبهجة'],
+      ['objects', ['🕯️', '💡'], 'شمعة', 'تضيء في الظلام'],
+      ['objects', ['🪞', '👀'], 'مرآة', 'تعكس صورتك'],
+      ['objects', ['☂️', '🌧️'], 'مظلة مطر', 'تحميك من البلل'],
+      ['objects', ['🕶️', '☀️'], 'نظارة شمسية', 'تحمي العين من أشعة الشمس'],
+      ['objects', ['👓', '📖'], 'نظارة قراءة', 'تساعد على وضوح الرؤية'],
+      ['objects', ['⌚', '⏱️'], 'ساعة يد', 'لمعرفة الوقت بدقة'],
+      ['objects', ['🧣', '🧤'], 'وشاح وقفازات', 'ملابس الشتاء الدافئة'],
+      ['objects', ['👟', '🏃'], 'حذاء رياضي', 'للجري والتمارين'],
+      ['objects', ['🎒', '⛰️'], 'حقيبة ظهر', 'للرحلات والمدرسة'],
+      ['objects', ['🛏️', '😴'], 'سرير مريح', 'للنوم والراحة'],
+      ['objects', ['🛋️', '📺'], 'غرفة المعيشة', 'الجلوس أمام التلفاز'],
+      ['objects', ['🚿', '🧼'], 'حمام دافئ', 'الاستحمام والانتعاش'],
+      ['objects', ['🪥', '😁'], 'فرشاة أسنان', 'للحفاظ على ابتسامة صحية'],
+      ['objects', ['🧹', '🏠'], 'تنظيف المنزل', 'الترتيب والنظافة'],
+      ['objects', ['🌱', '🪴'], 'نبات منزلي', 'زينة خضراء داخل البيت'],
+      ['objects', ['🔑', '🏠'], 'مفتاح البيت', 'الدخول إلى المنزل'],
+      ['objects', ['🚪', '🔔'], 'جرس الباب', 'يعلن وصول الضيوف'],
+      ['objects', ['🪟', '☀️'], 'نافذة', 'تدخل الضوء والهواء'],
+      ['objects', ['🧱', '🏗️'], 'جدار طوب', 'بناء متين'],
+      ['objects', ['🌉', '🌃'], 'أضواء المدينة', 'منظر ليلي ساحر'],
+      ['objects', ['🎡', '🎢'], 'مدينة ملاهي', 'ألعاب وتشويق'],
+      ['objects', ['🎪', '🤡'], 'سيرك', 'عروض بهلوانية'],
+      ['objects', ['🎭', '🎬'], 'مسرح', 'عروض التمثيل المباشر'],
+      ['objects', ['🎤', '🎶'], 'ميكروفون', 'لتسجيل الصوت والغناء'],
+      ['objects', ['🎹', '🎼'], 'بيانو', 'آلة موسيقية ذات مفاتيح'],
+      ['objects', ['🥁', '🎶'], 'طبلة', 'آلة إيقاعية'],
+      ['objects', ['🎻', '🎶'], 'كمان', 'آلة وترية كلاسيكية'],
+      ['objects', ['🏆', '🥇'], 'كأس البطولة', 'جائزة المركز الأول'],
+      ['objects', ['🥈', '🏅'], 'ميدالية فضية', 'المركز الثاني'],
+      ['objects', ['🥉', '🏅'], 'ميدالية برونزية', 'المركز الثالث'],
+      ['objects', ['🎯', '🏹'], 'إصابة الهدف', 'دقة وتركيز'],
+
+      // GAMING & FHDY COMMUNITY (+105 => 120 total)
+      ['gaming', ['🚓', '👮‍♂️'], 'فهدي فهد', 'شخصية العسكري في الرول بلاي'],
+      ['gaming', ['🚬', '🛋️'], 'أبو نوف', 'شخصية المجرم الأسطورية'],
+      ['gaming', ['🚑', '🩺'], 'فهد الفالح', 'شخصية المسعف المنقذ'],
+      ['gaming', ['🚗', '💨'], 'هروب من الدورية', 'مطاردة حماسية في المدينة'],
+      ['gaming', ['💎', '🏪'], 'سرقة مجوهرات', 'عملية سطو مخططة'],
+      ['gaming', ['📻', '🗣️'], 'راديو الشرطة', 'تواصل الوحدات الأمنية'],
+      ['gaming', ['🔫', '🛡️'], 'تبادل إطلاق نار', 'اشتباك تكتيكي'],
+      ['gaming', ['🏥', '💉'], 'إنعاش مصاب', 'مهمة المسعف الأولى'],
+      ['gaming', ['🚗', '🔧'], 'ورشة تصليح', 'تعديل وصيانة السيارات'],
+      ['gaming', ['👔', '💼'], 'محكمة المدينة', 'محاكمة في الرول بلاي'],
+      ['gaming', ['🎙️', '🎧'], 'ستريمر محترف', 'بث مباشر وتفاعل مع الجمهور'],
+      ['gaming', ['💬', '🚀'], 'سبام في الشات', 'تفاعل سريع من المتابعين'],
+      ['gaming', ['🔔', '❤️'], 'متابع جديد', 'انضمام عضو جديد لعائلة المحازم'],
+      ['gaming', ['👑', '⭐'], 'مشترك مميز', 'صاحب شارة FHD'],
+      ['gaming', ['🛡️', '⚔️'], 'مشرف الشات', 'مودريتور يحافظ على النظام'],
+      ['gaming', ['🎥', '✂️'], 'لقطة كليب', 'توثيق أجمل لحظة في البث'],
+      ['gaming', ['🖥️', '🌈'], 'سيت اب جيمنج', 'كمبيوتر وإضاءة RGB'],
+      ['gaming', ['🖱️', '⚡'], 'ماوس خفيف', 'سرعة استجابة عالية'],
+      ['gaming', ['⌨️', '🔊'], 'كيبورد ميكانيكي', 'صوت الأزرار المميز'],
+      ['gaming', ['📺', '⚡'], 'شاشة 240 هرتز', 'سلاسة فائقة في اللعب'],
+      ['gaming', ['🎤', '🦾'], 'مايك احترافي', 'صوت نقي للبث'],
+      ['gaming', ['📷', '💡'], 'فيس كام', 'كاميرا الستريمر والإضاءة'],
+      ['gaming', ['🪑', '🎮'], 'كرسي جيمنج', 'راحة لساعات البث الطويلة'],
+      ['gaming', ['🌐', '⚡'], 'بنق صفر', 'اتصال إنترنت صاروخي'],
+      ['gaming', ['💀', '🔥'], 'كلتش أسطوري', 'الفوز 1 ضد 5 في آخر ثانية'],
+      ['gaming', ['🎯', '🤯'], 'هيدشوت', 'إصابة مباشرة في الرأس'],
+      ['gaming', ['💣', '⏱️'], 'تفكيك القنبلة', 'إنقاذ الجولة في آخر لحظة'],
+      ['gaming', ['🪖', '🪂'], 'ببجي موبايل', 'وينر وينر تشيكن دينر'],
+      ['gaming', ['🚌', '🏗️'], 'فورتنايت', 'القفز من الباص الطائر والبناء'],
+      ['gaming', ['🔫', '💥'], 'كول أوف ديوتي', 'وارزون ومواجهات سريعة'],
+      ['gaming', ['🚗', '🏙️'], 'قراند 5', 'عالم مفتوح ورول بلاي'],
+      ['gaming', ['⚽', '🚀'], 'روكيت ليغ', 'كرة قدم بالسيارات الطائرة'],
+      ['gaming', ['🔪', '🕵️'], 'أمونغ أس', 'اكتشاف المحتال في السفينة'],
+      ['gaming', ['👑', '🏃'], 'فول قايز', 'سباق العقبات والتاج'],
+      ['gaming', ['👻', '🔦'], 'فازمو فوبيا', 'صيد الأشباح مع الأصدقاء'],
+      ['gaming', ['🧟', '🧪'], 'ريزدنت إيفل', 'رعب وبقاء'],
+      ['gaming', ['⚔️', '🪓'], 'غاد أوف وور', 'كريتوس وابنه أتريوس'],
+      ['gaming', ['🤠', '🐎'], 'ريد ديد ريدمبشن', 'آرثر مورغان في الغرب الأمريكي'],
+      ['gaming', ['💍', '⚔️'], 'إلدن رينغ', 'لعبة تحدي الزعماء الصعبة'],
+      ['gaming', ['🗡️', '🌿'], 'زيلدا', 'مغامرات لينك في هايرول'],
+      ['gaming', ['🍄', '🏎️'], 'ماريو كارت', 'سباقات مرحة ومقالب'],
+      ['gaming', ['🧱', '🐉'], 'تنين الإندر', 'الزعيم الأخير في ماين كرافت'],
+      ['gaming', ['💎', '⛏️'], 'دايموند', 'أثمن معدن في ماين كرافت'],
+      ['gaming', ['💥', '💚'], 'كريبر', 'الوحش الأخضر المتفجر في ماين كرافت'],
+      ['gaming', ['🎮', '🔵'], 'بلايستيشن 5', 'جهاز ألعاب سوني'],
+      ['gaming', ['🎮', '🟢'], 'إكس بوكس', 'جهاز ألعاب مايكروسوفت'],
+      ['gaming', ['🕹️', '🔴'], 'نينتندو سويتش', 'جهاز ألعاب محمول ومنزلي'],
+      ['gaming', ['🥽', '🌐'], 'الواقع الافتراضي', 'نظارات VR'],
+      ['gaming', ['🏆', '🌍'], 'كأس العالم للرياضات الإلكترونية', 'بطولة عالمية كبرى'],
+      ['gaming', ['🤝', '🎮'], 'جي جي', 'لعب نظيف وممتع (GG)'],
+      ['gaming', ['😴', '🎮'], 'إيه إف كي', 'بعيد عن لوحة المفاتيح (AFK)'],
+      ['gaming', ['📈', '⭐'], 'تلفيل', 'رفع المستوى والخبرة'],
+      ['gaming', ['🎒', '💰'], 'لوت أسطوري', 'غنائم نادرة وقوية'],
+      ['gaming', ['🛡️', '❤️'], 'هيلث كامل', 'طاقة 100%'],
+      ['gaming', ['⚡', '🧪'], 'بوشن طاقة', 'مشروب استعادة الصحة'],
+      ['gaming', ['🗺️', '📍'], 'زون أخير', 'تقلص الدائرة في الباتل رويال'],
+      ['gaming', ['🚁', '📦'], 'دروب جوي', 'صندوق إمدادات من السماء'],
+      ['gaming', ['🔇', '🎤'], 'ميوت', 'كتم الميكروفون'],
+      ['gaming', ['🎉', '🎁'], 'قيف أواي', 'سحب وجوائز للمتابعين'],
+      ['gaming', ['📅', '⏰'], 'بث السهرة', 'موعد التجمع اليومي'],
+      ['gaming', ['🔥', '5️⃣'], 'طريق الـ 50 ألف', 'هدف قناة alfhdyQ8'],
+      ['gaming', ['💛', '🖤'], 'الهوية الذهبية', 'ألوان شعار FHDY'],
+      ['gaming', ['🫡', '🇰🇼'], 'تحية المحازم', 'شعار مجتمع فهدي'],
+      ['gaming', ['💬', '💎'], 'سوبر شات', 'رسالة مميزة في البث'],
+      ['gaming', ['🎲', '🏆'], 'تحدي المتابعين', 'منافسة مباشرة على البث'],
+      ['gaming', ['🕵️', '🧩'], 'خمن الصور', 'لعبة الذكاء وسرعة البديهة'],
+      ['gaming', ['🚗', '🏁'], 'درفت', 'استعراض السيارات'],
+      ['gaming', ['⛽', '🔥'], 'تيربو نيترو', 'أقصى سرعة للسيارة'],
+      ['gaming', ['🎯', '🏹'], 'تدريب الإيم', 'إحماء قبل المواجهات'],
+      ['gaming', ['🛡️', '🏰'], 'دفاع القلعة', 'حماية مقر FHDY'],
+      ['gaming', ['👾', '🕹️'], 'بوس فايت', 'مواجهة زعيم المرحلة'],
+      ['gaming', ['💾', '✅'], 'حفظ التقدم', 'نقطة حفظ (Checkpoint)'],
+      ['gaming', ['🔄', '🎮'], 'ريسباون', 'العودة إلى ساحة اللعب'],
+      ['gaming', ['🏅', '🔥'], 'إم في بي', 'أفضل لاعب في المباراة (MVP)'],
+      ['gaming', ['👥', '🎧'], 'سكواد كامل', 'فريق من 4 لاعبين'],
+      ['gaming', ['👤', '🔥'], 'سولو سكواد', 'لاعب واحد ضد فرق كاملة'],
+      ['gaming', ['🔇', '👣'], 'تسلل صامت', 'اللعب الخفي (Stealth)'],
+      ['gaming', ['💣', '🌫️'], 'قنبلة دخانية', 'تغطية الانسحاب'],
+      ['gaming', ['⚡', '🔦'], 'فلاش بانغ', 'قنبلة ضوئية'],
+      ['gaming', ['🔭', '🎯'], 'سنايبر', 'قناصة بعيدة المدى'],
+      ['gaming', ['🔫', '💨'], 'رشاش سريع', 'إطلاق نار كثيف'],
+      ['gaming', ['🛡️', '🪖'], 'درع وخوذة', 'حماية كاملة في القتال'],
+      ['gaming', ['🧰', '🚗'], 'عدة تصليح', 'إصلاح المركبة'],
+      ['gaming', ['💰', '💵'], 'كاش', 'أموال داخل اللعبة'],
+      ['gaming', ['🏦', '🔐'], 'خزنة سرية', 'تحتاج إلى فك الشفرة'],
+      ['gaming', ['📱', '💬'], 'سيرفر الديسكورد', 'تجمع المحازم خارج البث'],
+      ['gaming', ['📢', '🔔'], 'إشعار البث', 'تنبيه بداية اللايف'],
+      ['gaming', ['🎬', '✨'], 'مونتاج أسطوري', 'أفضل لقطات الأسبوع'],
+      ['gaming', ['😂', '💀'], 'موقف مضحك', 'لحظة كوميدية في البث'],
+      ['gaming', ['🤝', '🏆'], 'تحالف الأبطال', 'تعاون الفريق للفوز'],
+      ['gaming', ['⚡', '👑'], 'أسطورة السيرفر', 'أقوى شخصية في المدينة'],
+      ['gaming', ['🚗', '🚓'], 'كمين أمني', 'خطة محكمة للقبض على العصابة'],
+      ['gaming', ['🏃', '💨'], 'هروب تكتيكي', 'الانسحاب الذكي'],
+      ['gaming', ['🎖️', '🫡'], 'رتبة عسكرية', 'ترقية في قطاع الشرطة'],
+      ['gaming', ['🚑', '⚡'], 'استجابة سريعة', 'وصول الإسعاف في الوقت المناسب'],
+      ['gaming', ['🎤', '🔥'], 'حماس الشات', 'تشجيع المتابعين المستمر'],
+      ['gaming', ['🌟', '🎯'], 'إنجاز جديد', 'فتح وسام جديد'],
+      ['gaming', ['🕹️', '⚡'], 'ردة فعل سريعة', 'سرعة البديهة'],
+      ['gaming', ['👑', '💛'], 'فهدي الكويتي', 'alfhdyQ8'],
+      ['gaming', ['🔥', '🏆'], 'بطل التحدي', 'الفائز بالمركز الأول'],
+      ['gaming', ['💎', '🎁'], 'دعم دكان', 'مساندة الستريمر'],
+      ['gaming', ['📺', '🟢'], 'منصة كيك', 'بيت البث المباشر'],
+      ['gaming', ['🎧', '🎶'], 'موسيقى البث', 'أجواء حماسية'],
+      ['gaming', ['🚀', '🌙'], 'بث الفجر', 'سهرة طويلة مع المتابعين'],
+      ['gaming', ['🫡', '🔥'], 'قدها وقدود', 'روح التحدي عند المحازم']
+    ];
+
+    const REBUS_BANK = [
+      ...BASE_REBUS_BANK,
+      ...EXPANDED_PACK_RAW.map((row, idx) => ({
+        id: 106 + idx,
+        cat: row[0],
+        items: row[1].map((token) =>
+          /^[ء-يa-zA-Z]+$/.test(token)
+            ? { type: 'letter', val: token }
+            : { type: 'emoji', val: token }
+        ),
+        answer: row[2],
+        aliases: [row[2]],
+        hint: row[3]
+      }))
+    ];
+
+    const CAT_LABELS = {
+      countries: 'دول ومدن',
+      movies: 'أفلام وأنمي',
+      food: 'أكلات ومشروبات',
+      animals: 'حيوانات وطبيعة',
+      objects: 'أشياء وأماكن',
+      gaming: 'جيمنج ومحازمي'
+    };
+
+    const SEEN_STORAGE_KEY = 'fhdy_rebus_seen_ids_v2';
+    let rebusSoundOn = true;
+    let gameState = {
+      mode: 'party',
+      questions: [],
+      currentIndex: 0,
+      players: [],
+      timerVal: 20,
+      timerInterval: null,
+      answeredCurrent: false
+    };
+
+    function playTone(type) {
+      if (!rebusSoundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+        if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(165, now + 0.12);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.29);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+      } catch (e) {}
+    }
+
+    function toggleGameSound() {
+      rebusSoundOn = !rebusSoundOn;
+      const btn = document.getElementById('sound-toggle-btn');
+      if (btn) btn.textContent = rebusSoundOn ? '🔊' : '🔇';
+      showToast(rebusSoundOn ? 'تم تفعيل مؤثرات الصوت' : 'تم كتم الصوت');
+    }
+
+    function getSeenIds() {
+      try {
+        const raw = localStorage.getItem(SEEN_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveSeenIds(ids) {
+      try {
+        localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(ids));
+      } catch (e) {}
+      updateUnseenBadge();
+    }
+
+    function updateUnseenBadge() {
+      const seen = getSeenIds();
+      const total = REBUS_BANK.length;
+      const unseenCount = Math.max(0, total - seen.length);
+      const badge = document.getElementById('unseen-counter-badge');
+      if (badge) {
+        badge.textContent = `${unseenCount} / ${total} سؤال جديد متاح`;
+      }
+    }
+
+    function resetSeenQuestions() {
+      saveSeenIds([]);
+      showToast('تم تصفير سجل الأسئلة! جميع الـ 720 سؤال متاحة من جديد 🔥');
+    }
+
+    function openRulesModal() {
+      const modal = document.getElementById('rules-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRulesModal() {
+      const modal = document.getElementById('rules-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function togglePlayerNamesBox() {
+      const mode = document.getElementById('rebus-mode-select').value;
+      const box = document.getElementById('party-players-box');
+      if (box) {
+        if (mode === 'solo') box.classList.add('hidden');
+        else box.classList.remove('hidden');
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startRebusGame() {
+      const mode = document.getElementById('rebus-mode-select').value;
+      const cat = document.getElementById('rebus-cat-select').value;
+
+      let pool = cat === 'all' ? [...REBUS_BANK] : REBUS_BANK.filter((q) => q.cat === cat);
+      const seen = getSeenIds();
+      let unseen = pool.filter((q) => !seen.includes(q.id));
+
+      if (unseen.length < 20) {
+        const remainingIds = seen.filter((id) => !pool.some((p) => p.id === id));
+        saveSeenIds(remainingIds);
+        unseen = [...pool];
+        showToast('تم تجديد أسئلة هذه الفئة بالكامل!');
+      }
+
+      const selected = shuffleArray(unseen).slice(0, 20);
+      const updatedSeen = Array.from(new Set([...getSeenIds(), ...selected.map((q) => q.id)]));
+      saveSeenIds(updatedSeen);
+
+      let players = [];
+      if (mode === 'party') {
+        const p1 = (document.getElementById('p1-name').value || '').trim() || 'فريق فهدي 👑';
+        const p2 = (document.getElementById('p2-name').value || '').trim() || 'شات Kick 🔥';
+        const p3 = (document.getElementById('p3-name').value || '').trim();
+        players.push({ name: p1, score: 0 });
+        players.push({ name: p2, score: 0 });
+        if (p3) players.push({ name: p3, score: 0 });
+      } else {
+        players.push({ name: 'نقاطك', score: 0, streak: 0 });
+      }
+
+      gameState = {
+        mode,
+        questions: selected,
+        currentIndex: 0,
+        players,
+        timerVal: 20,
+        timerInterval: null,
+        answeredCurrent: false
+      };
+
+      document.getElementById('rebus-lobby').classList.add('hidden');
+      document.getElementById('rebus-summary').classList.add('hidden');
+      document.getElementById('rebus-arena').classList.remove('hidden');
+
+      playTone('click');
+      renderCurrentRebusQuestion();
+    }
+
+    function exitRebusToLobby() {
+      clearInterval(gameState.timerInterval);
+      document.getElementById('rebus-arena').classList.add('hidden');
+      document.getElementById('rebus-summary').classList.add('hidden');
+      document.getElementById('rebus-lobby').classList.remove('hidden');
+    }
+
+    function renderScoreboard() {
+      const sb = document.getElementById('arena-scoreboard');
+      if (!sb) return;
+      if (gameState.mode === 'solo') {
+        const p = gameState.players[0];
+        sb.innerHTML = `
+          <div class="col-span-2 sm:col-span-3 p-3.5 rounded-2xl bg-zinc-950/90 border border-gold/30 flex items-center justify-around">
+            <div class="text-center">
+              <div class="text-[11px] font-bold text-zinc-400">النقاط</div>
+              <div class="font-orbitron text-2xl font-black text-gold-bright">${p.score}</div>
+            </div>
+            <div class="h-8 w-[1px] bg-gold/20"></div>
+            <div class="text-center">
+              <div class="text-[11px] font-bold text-zinc-400">سلسلة الإجابات 🔥</div>
+              <div class="font-orbitron text-2xl font-black text-emerald-400">${p.streak || 0}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        sb.innerHTML = gameState.players.map((p) => `
+          <div class="p-3.5 rounded-2xl bg-zinc-950/90 border border-gold/25 flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-black text-white truncate">${p.name}</span>
+            <span class="px-3 py-1 rounded-xl bg-gold/15 border border-gold/45 font-orbitron text-sm font-black text-gold-bright">${p.score}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderCurrentRebusQuestion() {
+      clearInterval(gameState.timerInterval);
+      const idx = gameState.currentIndex;
+      const total = gameState.questions.length;
+      const q = gameState.questions[idx];
+      gameState.answeredCurrent = false;
+
+      document.getElementById('arena-q-counter').textContent = `Q ${String(idx + 1).padStart(2, '0')} / ${total}`;
+      document.getElementById('arena-q-cat').textContent = CAT_LABELS[q.cat] || 'منوع';
+      document.getElementById('arena-progress-bar').style.width = `${((idx + 1) / total) * 100}%`;
+
+      document.getElementById('arena-hint-box').classList.add('hidden');
+      document.getElementById('arena-hint-text').textContent = q.hint;
+      document.getElementById('arena-answer-banner').classList.add('hidden');
+      document.getElementById('arena-answer-text').textContent = q.answer;
+
+      const display = document.getElementById('arena-rebus-display');
+      display.innerHTML = q.items.map((item, i) => {
+        const plusHtml = i > 0 ? `<span class="font-orbitron text-2xl sm:text-3xl font-black text-gold/45 select-none">+</span>` : '';
+        if (item.type === 'letter') {
+          return `${plusHtml}<span class="px-5 py-3 rounded-2xl bg-gold/15 border border-gold/45 text-4xl sm:text-6xl font-black gold-gradient-text shadow-lg select-none">${item.val}</span>`;
+        }
+        return `${plusHtml}<span class="text-5xl sm:text-7xl drop-shadow-[0_8px_18px_rgba(0,0,0,0.85)] select-none hover:scale-110 transition">${item.val}</span>`;
+      }).join('');
+
+      renderScoreboard();
+
+      if (gameState.mode === 'party') {
+        document.getElementById('arena-party-controls').classList.remove('hidden');
+        document.getElementById('arena-solo-controls').classList.add('hidden');
+        const awardBox = document.getElementById('award-buttons-container');
+        awardBox.innerHTML = gameState.players.map((p, pIdx) => `
+          <button type="button" onclick="nextRebusQuestion(${pIdx})"
+                  class="gold-btn px-5 py-3 rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+            <span>+1 نقطة لـ</span>
+            <span>${p.name}</span>
+          </button>
+        `).join('');
+      } else {
+        document.getElementById('arena-party-controls').classList.add('hidden');
+        document.getElementById('arena-solo-controls').classList.remove('hidden');
+        const inp = document.getElementById('solo-guess-input');
+        inp.value = '';
+        setTimeout(() => inp.focus(), 60);
+      }
+
+      gameState.timerVal = 20;
+      const timerEl = document.getElementById('arena-timer');
+      timerEl.textContent = '20s';
+      timerEl.classList.remove('text-red-400');
+      timerEl.classList.add('text-gold-bright');
+
+      gameState.timerInterval = setInterval(() => {
+        gameState.timerVal--;
+        if (gameState.timerVal <= 5) {
+          timerEl.classList.remove('text-gold-bright');
+          timerEl.classList.add('text-red-400');
+        }
+        timerEl.textContent = Math.max(0, gameState.timerVal) + 's';
+        if (gameState.timerVal <= 0) {
+          clearInterval(gameState.timerInterval);
+          revealAnswerParty();
+          showToast('انتهى الوقت! تم كشف الإجابة');
+        }
+      }, 1000);
+    }
+
+    function revealHint() {
+      document.getElementById('arena-hint-box').classList.remove('hidden');
+      playTone('click');
+    }
+
+    function revealAnswerParty() {
+      document.getElementById('arena-answer-banner').classList.remove('hidden');
+      playTone('click');
+    }
+
+    function normalizeArabic(str) {
+      return (str || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/[\u064B-\u065F]/g, '')
+        .replace(/\s+/g, ' ');
+    }
+
+    function submitSoloGuess(e) {
+      e.preventDefault();
+      if (gameState.answeredCurrent) return;
+      const inp = document.getElementById('solo-guess-input');
+      const guess = normalizeArabic(inp.value);
+      if (!guess) return;
+
+      const q = gameState.questions[gameState.currentIndex];
+      const accepted = [q.answer, ...(q.aliases || [])].map(normalizeArabic);
+
+      if (accepted.includes(guess)) {
+        gameState.answeredCurrent = true;
+        clearInterval(gameState.timerInterval);
+        const bonus = gameState.timerVal >= 12 ? 2 : 1;
+        gameState.players[0].score += bonus;
+        gameState.players[0].streak = (gameState.players[0].streak || 0) + 1;
+        renderScoreboard();
+        document.getElementById('arena-answer-banner').classList.remove('hidden');
+        playTone('correct');
+        showToast(bonus === 2 ? 'إجابة صاروخية صحيحة! +2 نقطة ⚡' : 'إجابة صحيحة! +1 نقطة ✓');
+        setTimeout(() => {
+          advanceOrFinishRound();
+        }, 1250);
+      } else {
+        gameState.players[0].streak = 0;
+        renderScoreboard();
+        playTone('wrong');
+        inp.classList.add('border-red-500');
+        setTimeout(() => inp.classList.remove('border-red-500'), 450);
+        showToast('تخمين خاطئ — حاول مرة أخرى!');
+      }
+    }
+
+    function skipSoloQuestion() {
+      if (gameState.answeredCurrent) return;
+      gameState.answeredCurrent = true;
+      clearInterval(gameState.timerInterval);
+      gameState.players[0].streak = 0;
+      renderScoreboard();
+      document.getElementById('arena-answer-banner').classList.remove('hidden');
+      playTone('wrong');
+      setTimeout(() => {
+        advanceOrFinishRound();
+      }, 1400);
+    }
+
+    function nextRebusQuestion(winnerIdx) {
+      clearInterval(gameState.timerInterval);
+      if (typeof winnerIdx === 'number' && gameState.players[winnerIdx]) {
+        gameState.players[winnerIdx].score += 1;
+        playTone('correct');
+        showToast(`+1 نقطة لـ ${gameState.players[winnerIdx].name}!`);
+      } else {
+        playTone('click');
+      }
+      advanceOrFinishRound();
+    }
+
+    function advanceOrFinishRound() {
+      if (gameState.currentIndex + 1 < gameState.questions.length) {
+        gameState.currentIndex++;
+        renderCurrentRebusQuestion();
+      } else {
+        finishRebusRound();
+      }
+    }
+
+    function finishRebusRound() {
+      clearInterval(gameState.timerInterval);
+      document.getElementById('rebus-arena').classList.add('hidden');
+      document.getElementById('rebus-summary').classList.remove('hidden');
+
+      const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
+      const top = sorted[0];
+
+      document.getElementById('summary-winner-title').textContent =
+        gameState.mode === 'solo'
+          ? `أحسنت! مجموع نقاطك: ${top.score} نقطة`
+          : `الفائز: ${top.name} (${top.score} نقطة)`;
+
+      document.getElementById('summary-subtitle').textContent =
+        'تم حفظ هذه الأسئلة ولن تتكرر في الجولات القادمة!';
+
+      document.getElementById('summary-scores-list').innerHTML = sorted.map((p, i) => `
+        <div class="p-4 rounded-2xl ${i === 0 ? 'bg-gold/15 border border-gold-bright' : 'bg-zinc-950/90 border border-gold/20'} flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="font-orbitron font-black text-base ${i === 0 ? 'text-gold-bright' : 'text-zinc-500'}">#${i + 1}</span>
+            <span class="text-base font-black text-white">${p.name}</span>
+          </div>
+          <span class="font-orbitron text-lg font-black text-gold-bright">${p.score} PTS</span>
+        </div>
+      `).join('');
+
+      playTone('correct');
+    }
+
+    // ==========================================
+    // 7. 3D Extruded Dark-Gold FHDY Logo + Orbital Rings (Three.js)
+    // ==========================================
+    function init3D() {
+      const canvas = document.getElementById('bg-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      try {
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 0, 17);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.3;
+
+        // Studio Lighting
+        const ambientLight = new THREE.AmbientLight(0xffe7a3, 0.7);
+        scene.add(ambientLight);
+
+        const keyLight = new THREE.DirectionalLight(0xfff4c7, 2.8);
+        keyLight.position.set(10, 12, 16);
+        scene.add(keyLight);
+
+        const rimLight1 = new THREE.PointLight(0xd4af37, 3.6, 50);
+        rimLight1.position.set(-12, 7, 10);
+        scene.add(rimLight1);
+
+        const rimLight2 = new THREE.PointLight(0xffcf54, 3.2, 50);
+        rimLight2.position.set(12, -8, 10);
+        scene.add(rimLight2);
+
+        // Luxurious Polished Metallic Gold Material
+        const goldMaterial = new THREE.MeshStandardMaterial({
+          color: 0xd9b23b,
+          emissive: 0x3b2805,
+          emissiveIntensity: 0.45,
+          metalness: 0.94,
+          roughness: 0.18,
+        });
+
+        const extrudeSettings = {
+          depth: 0.7,
+          bevelEnabled: true,
+          bevelSegments: 4,
+          steps: 2,
+          bevelSize: 0.09,
+          bevelThickness: 0.1,
+        };
+
+        const logoGroup = new THREE.Group();
+        scene.add(logoGroup);
+
+        // Kinetic Tactical Orbital Rings around the 3D FHDY Logo
+        const outerOrbitGeo = new THREE.TorusGeometry(6.8, 0.035, 12, 120);
+        const outerOrbitMat = new THREE.MeshStandardMaterial({
+          color: 0xf7de8b,
+          emissive: 0x5c4108,
+          emissiveIntensity: 0.6,
+          metalness: 0.95,
+          roughness: 0.15,
+          transparent: true,
+          opacity: 0.55
+        });
+        const outerOrbitRing = new THREE.Mesh(outerOrbitGeo, outerOrbitMat);
+        outerOrbitRing.position.z = -1.2;
+        logoGroup.add(outerOrbitRing);
+
+        const innerOrbitGeo = new THREE.TorusGeometry(5.6, 0.02, 10, 96);
+        const innerOrbitRing = new THREE.Mesh(innerOrbitGeo, outerOrbitMat);
+        innerOrbitRing.position.z = -0.8;
+        innerOrbitRing.rotation.x = 0.35;
+        logoGroup.add(innerOrbitRing);
+
+        // Letter F
+        const fShape = new THREE.Shape();
+        fShape.moveTo(-4.8, -1.6);
+        fShape.lineTo(-4.0, -1.6);
+        fShape.lineTo(-3.6, -0.2);
+        fShape.lineTo(-2.1, -0.2);
+        fShape.lineTo(-1.95, 0.5);
+        fShape.lineTo(-3.45, 0.5);
+        fShape.lineTo(-3.28, 1.15);
+        fShape.lineTo(-1.55, 1.15);
+        fShape.lineTo(-1.38, 1.85);
+        fShape.lineTo(-3.95, 1.85);
+        fShape.closePath();
+        logoGroup.add(new THREE.Mesh(new THREE.ExtrudeGeometry(fShape, extrudeSettings), goldMaterial));
+
+        // Letter H
+        const hLeft = new THREE.Shape();
+        hLeft.moveTo(-1.6, -1.6);
+        hLeft.lineTo(-0.85, -1.6);
+        hLeft.lineTo(-0.05, 1.85);
+        hLeft.lineTo(-0.8, 1.85);
+        hLeft.closePath();
+        logoGroup.add(new THREE.Mesh(new THREE.ExtrudeGeometry(hLeft, extrudeSettings), goldMaterial));
+
+        const hRight = new THREE.Shape();
+        hRight.moveTo(-0.15, -1.6);
+        hRight.lineTo(0.6, -1.6);
+        hRight.lineTo(1.4, 1.85);
+        hRight.lineTo(0.65, 1.85);
+        hRight.closePath();
+        logoGroup.add(new THREE.Mesh(new THREE.ExtrudeGeometry(hRight, extrudeSettings), goldMaterial));
+
+        const hCross = new THREE.Shape();
+        hCross.moveTo(-0.9, -0.25);
+        hCross.lineTo(0.75, -0.25);
+        hCross.lineTo(0.9, 0.42);
+        hCross.lineTo(-0.75, 0.42);
+        hCross.closePath();
+        logoGroup.add(new THREE.Mesh(new THREE.ExtrudeGeometry(hCross, extrudeSettings), goldMaterial));
+
+        // Letter D
+        const dShape = new THREE.Shape();
+        dShape.moveTo(1.1, -1.6);
+        dShape.lineTo(2.75, -1.6);
+        dShape.lineTo(3.55, -0.75);
+        dShape.lineTo(3.85, 0.9);
+        dShape.lineTo(3.25, 1.85);
+        dShape.lineTo(1.85, 1.85);
+        dShape.closePath();
+
+        const dHole = new THREE.Path();
+        dHole.moveTo(2.0, -0.9);
+        dHole.lineTo(2.45, -0.9);
+        dHole.lineTo(2.9, -0.4);
+        dHole.lineTo(3.08, 0.65);
+        dHole.lineTo(2.75, 1.15);
+        dHole.lineTo(2.45, 1.15);
+        dHole.closePath();
+        dShape.holes.push(dHole);
+        logoGroup.add(new THREE.Mesh(new THREE.ExtrudeGeometry(dShape, extrudeSettings), goldMaterial));
+
+        // Letter Y
+        const yShape = new THREE.Shape();
+        yShape.moveTo(3.85, -1.6);
+        yShape.lineTo(4.6, -1.6);
+        yShape.lineTo(4.95, -0.1);
+        yShape.lineTo(6.15, 1.85);
+        yShape.lineTo(5.32, 1.85);
+        yShape.lineTo(4.65, 0.72);
+        yShape.lineTo(4.35, 1.85);
+        yShape.lineTo(3.58, 1.85);
+        yShape.lineTo(4.2, -0.1);
+        yShape.closePath();
+        logoGroup.add(new THREE.Mesh(new THREE.ExtrudeGeometry(yShape, extrudeSettings), goldMaterial));
+
+        // Center the 3D logo group
+        const box = new THREE.Box3().setFromObject(logoGroup);
+        const center = box.getCenter(new THREE.Vector3());
+        logoGroup.children.forEach((mesh) => {
+          if (mesh !== outerOrbitRing && mesh !== innerOrbitRing) {
+            mesh.position.sub(center);
+          }
+        });
+
+        // Subtle Rising Golden Embers
+        const emberCount = 320;
+        const emberPositions = new Float32Array(emberCount * 3);
+        const emberSpeeds = new Float32Array(emberCount);
+        for (let i = 0; i < emberCount; i++) {
+          emberPositions[i * 3] = (Math.random() - 0.5) * 42;
+          emberPositions[i * 3 + 1] = (Math.random() - 0.5) * 26;
+          emberPositions[i * 3 + 2] = (Math.random() - 0.5) * 22 - 4;
+          emberSpeeds[i] = 0.008 + Math.random() * 0.018;
+        }
+        const emberGeo = new THREE.BufferGeometry();
+        emberGeo.setAttribute('position', new THREE.BufferAttribute(emberPositions, 3));
+        const emberMat = new THREE.PointsMaterial({
+          color: 0xf7de8b,
+          size: 0.085,
+          transparent: true,
+          opacity: 0.72,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const embers = new THREE.Points(emberGeo, emberMat);
+        scene.add(embers);
+
+        // Smooth Mouse & Scroll Parallax
+        let mouseX = 0, mouseY = 0;
+        window.addEventListener('mousemove', (e) => {
+          mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+          mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        const clock = new THREE.Clock();
+        function animate() {
+          requestAnimationFrame(animate);
+          const t = clock.getElapsedTime();
+          const scrollNorm = window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+
+          const targetRotY = Math.sin(t * 0.55) * 0.28 + mouseX * 0.35 + scrollNorm * 0.4;
+          const targetRotX = Math.cos(t * 0.45) * 0.09 - mouseY * 0.22;
+
+          logoGroup.rotation.y += (targetRotY - logoGroup.rotation.y) * 0.05;
+          logoGroup.rotation.x += (targetRotX - logoGroup.rotation.x) * 0.05;
+          logoGroup.position.y = Math.sin(t * 1.1) * 0.28 + 0.5;
+
+          outerOrbitRing.rotation.z = t * 0.18;
+          outerOrbitRing.rotation.y = Math.sin(t * 0.4) * 0.25;
+          innerOrbitRing.rotation.z = -t * 0.26;
+          innerOrbitRing.rotation.x = 0.35 + Math.cos(t * 0.5) * 0.2;
+
+          const posAttr = emberGeo.attributes.position;
+          for (let i = 0; i < emberCount; i++) {
+            posAttr.array[i * 3 + 1] += emberSpeeds[i];
+            posAttr.array[i * 3] += Math.sin(t * 0.7 + i) * 0.004;
+            if (posAttr.array[i * 3 + 1] > 13) {
+              posAttr.array[i * 3 + 1] = -13;
+            }
+          }
+          posAttr.needsUpdate = true;
+
+          rimLight1.position.x = Math.cos(t * 0.6) * 14;
+          rimLight2.position.y = Math.sin(t * 0.5) * 10;
+
+          renderer.render(scene, camera);
+        }
+        animate();
+      } catch (err) {
+        console.warn('3D fallback:', err);
+      }
+    }
+
+    // Initialize everything on window load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateUnseenBadge();
+      syncLiveKickData();
+      init3D();
+    });
+  </script>
+</body>
+</html>
